@@ -3,7 +3,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
 
 import { BoxGrid } from '@/components/card/BoxGrid';
-import { CardProgress } from '@/components/card/CardProgress';
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { useAuth } from '@/hooks/useAuth';
@@ -77,22 +76,38 @@ export default function CardDetail() {
 
   return (
     <ScrollView className="flex-1 bg-surface" contentContainerClassName="p-5 pb-10">
-      <Text className="text-2xl font-bold text-ink">{c.title}</Text>
-      <Text className="mb-4 mt-1 text-muted">
-        {formatFcfa(c.daily_amount)} par jour · {c.total_days} jours
-      </Text>
+      <View className="overflow-hidden rounded-[24px] bg-brand p-5">
+        <View className="flex-row items-end justify-between">
+          <View>
+            <Text className="text-sm text-white/85">{c.title}</Text>
+            <Text className="text-3xl font-extrabold text-white">{formatFcfa(c.paid_total)}</Text>
+            <Text className="text-sm text-white/85">
+              {formatFcfa(c.daily_amount)} par jour · {c.total_days} jours
+            </Text>
+          </View>
+          <View className="items-end">
+            <Text className="text-3xl font-extrabold text-white">
+              {c.paid_count}
+              <Text className="text-base font-bold text-white/85"> / {c.total_days}</Text>
+            </Text>
+            <Text className="text-sm text-white/85">cases cochées</Text>
+          </View>
+        </View>
+      </View>
 
-      <CardProgress paid={c.paid_count} total={c.total_days} />
-      <Text className="mb-5 mt-2 text-sm text-muted">
-        {c.paid_count}/{c.total_days} cases · {formatFcfa(c.paid_total)} cotisés
-      </Text>
-
-      <BoxGrid total={c.total_days} paidDays={c.paid_days ?? []} nextIndex={c.next_day_index} />
+      <View className="mt-4 rounded-[24px] border border-line bg-white p-4">
+        <BoxGrid total={c.total_days} paidDays={c.paid_days ?? []} nextIndex={c.next_day_index} />
+        <View className="mt-3 flex-row gap-4">
+          <Text className="text-xs text-muted"><Text className="text-brand">■</Text> Cochée</Text>
+          <Text className="text-xs text-muted"><Text className="text-gold">■</Text> Prochaine</Text>
+          <Text className="text-xs text-muted">■ À venir</Text>
+        </View>
+      </View>
 
       <View className="mt-6">
         {c.status === 'completed' ? (
-          <View className="rounded-xl bg-brand-soft p-4">
-            <Text className="font-semibold text-brand">Carte terminée</Text>
+          <View className="rounded-2xl bg-gold-soft p-4">
+            <Text className="font-bold text-gold-ink">Carte terminée</Text>
             <Text className="mt-1 text-ink">
               {formatFcfa(c.payout ?? 0)} versés, dont une commission de {formatFcfa(c.commission ?? 0)} retenue.
             </Text>
@@ -100,8 +115,8 @@ export default function CardDetail() {
         ) : (
           <>
             {c.days_behind >= 2 && c.next_day_index !== null ? (
-              <View className="mb-3 rounded-xl bg-brand-soft p-4">
-                <Text className="font-semibold text-brand">{c.days_behind} jours de retard</Text>
+              <View className="mb-3 rounded-2xl bg-gold-soft p-4">
+                <Text className="font-bold text-gold-ink">{c.days_behind} jours de retard</Text>
                 <Text className="mb-3 mt-1 text-ink">Vous pouvez rattraper tous les jours manqués en un seul paiement.</Text>
                 <Button
                   title={`Rattraper ${c.days_behind} jours (${formatFcfa(c.catch_up_amount)})`}

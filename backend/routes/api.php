@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminIdentityController;
 use App\Http\Controllers\BubbleController;
 use App\Http\Controllers\CardController;
+use App\Http\Controllers\Admin\AdminDepositController;
 use App\Http\Controllers\DepositController;
 use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\WithdrawalController;
@@ -95,6 +96,7 @@ Route::middleware(['auth:sanctum', 'not.banned'])->group(function () {
         Route::get('users', [AdminUserController::class, 'index']);
         Route::post('users/{user}/ban', [AdminUserController::class, 'ban'])->whereUuid('user');
         Route::post('users/{user}/unban', [AdminUserController::class, 'unban'])->whereUuid('user');
+        Route::get('deposits', [AdminDepositController::class, 'index']);
         Route::get('withdrawals', [AdminWithdrawalController::class, 'index']);
         Route::post('withdrawals/{withdrawal}/approve', [AdminWithdrawalController::class, 'approve'])->whereUuid('withdrawal');
         Route::post('withdrawals/{withdrawal}/paid', [AdminWithdrawalController::class, 'paid'])->whereUuid('withdrawal');

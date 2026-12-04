@@ -169,6 +169,42 @@ export interface AdminStats {
   approved_withdrawals: number;
   withdrawals_in_progress_amount: number;
   bubble_fees_collected: number;
+  deposits_today_amount: number;
+  deposits_total_amount: number;
+  deposits_pending: number;
+  deposits_review: number;
+  new_users_7d: number;
+}
+
+export interface AdminDeposit {
+  id: string;
+  user: { full_name: string | null };
+  provider: 'feexpay' | 'paystack';
+  network: string | null;
+  amount: number;
+  status: 'pending' | 'succeeded' | 'failed' | 'review';
+  failure_reason: string | null;
+  created_at: string;
+  credited_at: string | null;
+}
+
+export interface AdminUser {
+  id: string;
+  full_name: string;
+  phone: string;
+  role: 'user' | 'admin';
+  balance: number;
+  is_banned: boolean;
+  created_at: string | null;
+}
+
+export interface AuditEntry {
+  id: string;
+  admin: string | null;
+  action: string;
+  subject_type: string | null;
+  subject_id: string | null;
+  created_at: string;
 }
 
 export interface AdminBubble {

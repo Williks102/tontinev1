@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-/** Barre de progression d'une carte : cases cotisées / total. */
+/** Barre de progression : cases cotisées / total. */
 export function CardProgress({ paid, total }: { paid: number; total: number }) {
   const percent = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
   return (

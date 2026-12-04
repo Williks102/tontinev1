@@ -29,7 +29,10 @@ export default function Login() {
   return (
     <KeyboardAvoidingView className="flex-1 bg-surface" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerClassName="flex-grow justify-center px-6" keyboardShouldPersistTaps="handled">
-        <Text className="text-3xl font-bold text-brand">Tontine Pro</Text>
+        <View className="mb-6 h-16 w-16 items-center justify-center rounded-[20px] bg-brand-dark">
+          <View className="h-8 w-8 rounded-full bg-gold" />
+        </View>
+        <Text className="text-3xl font-extrabold text-brand-dark">Tontine Pro</Text>
         <Text className="mb-8 mt-1 text-muted">Connectez-vous à votre compte</Text>
 
         <TextField label="Téléphone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="07 07 00 00 00" />
