@@ -18,14 +18,15 @@ return [
     | La commission de la plateforme est d'une cotisation (daily_amount), retenue au retrait.
     */
     'card' => [
-        'daily_min' => (int) env('CARD_DAILY_MIN', 100),
+        'daily_min' => (int) env('CARD_DAILY_MIN', 500),
         'daily_max' => (int) env('CARD_DAILY_MAX', 100_000),
         'days_min' => 2,
         'days_max' => (int) env('CARD_DAYS_MAX', 366),
         // Cartes actives simultanées par utilisateur (anti-abus)
         'max_active' => (int) env('CARD_MAX_ACTIVE', 10),
-        // SPEC.md §8 point 2 : retrait avant la fin de la période. Désactivé par défaut (règle décrite : à la fin).
-        'early_withdrawal' => (bool) env('CARD_EARLY_WITHDRAWAL', false),
+        // L'utilisateur peut arrêter sa carte à tout moment (décision de la cliente), avec la même commission
+        // d'une cotisation. Mettre CARD_EARLY_WITHDRAWAL=false pour n'autoriser le retrait qu'à la fin.
+        'early_withdrawal' => (bool) env('CARD_EARLY_WITHDRAWAL', true),
     ],
 
     // Domaine servant à fabriquer l'adresse e-mail exigée par Paystack quand l'utilisateur n'en a pas

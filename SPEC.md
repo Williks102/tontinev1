@@ -34,7 +34,11 @@ La plateforme encaisse une **commission** et gère les paiements (Mobile Money),
 - Chaque cotisation coche **la prochaine case**, dans l'ordre strict : on ne peut pas sauter une case.
 - Chaque cotisation débite le portefeuille de `daily_amount` ; le paiement est refusé si le solde est insuffisant.
 - **Commission : une cotisation.** Au retrait, la plateforme retient `daily_amount` et verse le reste au portefeuille de l'utilisateur.
+- **L'utilisateur peut arrêter sa carte à tout moment** : le retrait n'attend pas la fin de la période. La commission reste **une cotisation** (jamais plus que ce qui a été cotisé : avec une seule case cotisée, tout part en commission et rien n'est versé).
 - Le retrait **clôture** la carte. Il est protégé contre le double envoi (verrou de ligne).
+- **Cotisation minimum : 500 FCFA** par case, de 2 à 366 jours, 10 cartes actives au plus par utilisateur.
+- **Pas de calendrier imposé** : une case par jour n'est pas obligatoire (« 30 jours » = 30 cases). Des **rappels de cotisation** (notifications push) invitent l'utilisateur à cotiser (Sprint 4).
+- Une carte clôturée n'est pas supprimée : elle reste dans l'historique.
 
 ### 2.2 Exemple
 Carte de 2 000 FCFA par jour sur 30 jours, toutes cases cochées : total cotisé 60 000, commission 2 000, **versé à l'utilisateur : 58 000 FCFA**.
@@ -111,7 +115,7 @@ Tableau de bord (position, cycle courant, bénéficiaire, montant collecté), ge
 - **Authentification** : téléphone + mot de passe, jetons Laravel Sanctum. Vérification du numéro par SMS (OTP) : à confirmer §8.
 - **Parrainage** : code unique par utilisateur, lien d'invitation et QR code, historique des filleuls, calculateur de commissions. **Barème à trancher** (§8).
 - **Vérification d'identité** : photo de la pièce (CNI/passeport), selfie, vidéo courte ; validation par un administrateur. Stockage des fichiers sur Cloudinary.
-- **Notifications push** (Firebase) : échéance proche, paiement reçu, tour reçu, retard, retrait validé.
+- **Notifications push** (Firebase) : rappel de cotisation (carte), échéance proche, paiement reçu, tour reçu, retard, retrait validé.
 - **Support** : messagerie entre l'utilisateur et l'administration.
 - **Module « Fête » saisonnier** (cadeaux, colis) : **hors MVP**, à spécifier plus tard.
 - **Back-office admin** : utilisateurs, bulles (création, go, remplacement), cartes, retraits, vérifications d'identité, paramètres (taux de commission…), journal d'audit.
@@ -175,7 +179,7 @@ Ces règles doivent être vérifiées par des tests automatisés (PHPUnit sur Po
 | # | Point | Proposition par défaut |
 |---|---|---|
 | 1 | **Départ en cours de bulle** : qui finance le remboursement des tours déjà versés ? | Avant le go : remboursement hors commission. Après le go : remboursement limité aux tours non encore versés, le remplaçant reprend l'arriéré |
-| 2 | **Retrait anticipé de la carte** : possible avant la fin de la période ? | À décider ; le prototype actuel l'autorise avec la même commission |
+| 2 | ~~Retrait anticipé de la carte~~ | **Décidé** : possible à tout moment, même commission (§2.1) |
 | 3 | **Barème de parrainage** : maquette = 2 500 / 1 500 FCFA ; prototype = 500 + 1 500 FCFA | À décider |
 | 4 | **Positions maximum par membre** | 2 (exemple donné) |
 | 5 | **Vérification du numéro par OTP SMS** | Oui avant la mise en production |

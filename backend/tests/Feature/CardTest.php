@@ -194,8 +194,9 @@ class CardTest extends TestCase
         $this->assertSame(58_000, $this->balance());
     }
 
-    public function test_withdrawal_is_refused_before_the_card_is_complete(): void
+    public function test_withdrawal_can_be_restricted_to_complete_cards_by_configuration(): void
     {
+        config(['tontine.card.early_withdrawal' => false]);
         $this->fund(10_000);
         $card = $this->createCard();
         $this->payAll($card, 3);
@@ -206,16 +207,38 @@ class CardTest extends TestCase
         $this->assertSame('active', SavingsCard::first()->status);
     }
 
-    public function test_early_withdrawal_is_possible_only_when_enabled_and_keeps_the_same_commission(): void
+    public function test_a_card_can_be_stopped_at_any_time_with_the_same_commission(): void
     {
-        config(['tontine.card.early_withdrawal' => true]);
         $this->fund(10_000);
         $card = $this->createCard();
-        $this->payAll($card, 3); // 6 000 cotisés
+        $this->payAll($card, 3); // 6 000 cotisés sur 5 cases
 
-        $this->actingAs($this->user)->postJson("/api/cards/{$card}/withdraw")->assertOk()->assertJsonPath('payout', 4_000);
+        $response = $this->actingAs($this->user)->postJson("/api/cards/{$card}/withdraw")->assertOk();
 
+        // 6 000 cotisés − 2 000 de commission = 4 000 versés ; la carte est clôturée
+        $response->assertJsonPath('commission', 2_000)->assertJsonPath('payout', 4_000)->assertJsonPath('card.status', 'completed');
         $this->assertSame(8_000, $this->balance()); // 4 000 restants + 4 000 versés
+    }
+
+    public function test_stopping_after_a_single_box_returns_nothing_but_closes_the_card(): void
+    {
+        $this->fund(10_000);
+        $card = $this->createCard();
+        $this->pay($card, 0)->assertOk(); // 2 000 cotisés : tout part en commission
+
+        $this->actingAs($this->user)->postJson("/api/cards/{$card}/withdraw")->assertOk()
+            ->assertJsonPath('commission', 2_000)->assertJsonPath('payout', 0);
+
+        $this->assertSame(8_000, $this->balance());
+        $this->assertSame('completed', SavingsCard::first()->status);
+        $this->assertSame(0, WalletTransaction::where('type', 'card_withdrawal')->count()); // aucun crédit de 0
+    }
+
+    public function test_the_minimum_contribution_is_500_fcfa(): void
+    {
+        $this->actingAs($this->user)->postJson('/api/cards', ['title' => 'Mini', 'daily_amount' => 499, 'total_days' => 30])
+            ->assertJsonValidationErrors('daily_amount');
+        $this->actingAs($this->user)->postJson('/api/cards', ['title' => 'Mini', 'daily_amount' => 500, 'total_days' => 30])->assertCreated();
     }
 
     public function test_a_card_can_only_be_withdrawn_once(): void
@@ -233,7 +256,6 @@ class CardTest extends TestCase
 
     public function test_a_closed_card_cannot_be_paid_any_more(): void
     {
-        config(['tontine.card.early_withdrawal' => true]);
         $this->fund(10_000);
         $card = $this->createCard();
         $this->pay($card, 0)->assertOk();
@@ -279,7 +301,6 @@ class CardTest extends TestCase
 
     public function test_the_list_shows_active_cards_first_with_their_progress(): void
     {
-        config(['tontine.card.early_withdrawal' => true]);
         $this->fund(10_000);
         $closed = $this->createCard(['title' => 'Ancienne']);
         $this->pay($closed, 0)->assertOk();

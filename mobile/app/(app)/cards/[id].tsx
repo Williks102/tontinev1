@@ -65,11 +65,13 @@ export default function CardDetail() {
   const c = card.data;
   const confirmWithdraw = () =>
     Alert.alert(
-      'Retirer cette carte ?',
-      `Total cotisé : ${formatFcfa(c.paid_total)}\nCommission de la plateforme : ${formatFcfa(c.commission ?? 0)}\nVous recevrez : ${formatFcfa(c.payout ?? 0)}\n\nLa carte sera clôturée.`,
+      c.next_day_index === null ? 'Retirer cette carte ?' : 'Arrêter cette carte ?',
+      `Total cotisé : ${formatFcfa(c.paid_total)}\nCommission de la plateforme : ${formatFcfa(c.commission ?? 0)}\nVous recevrez : ${formatFcfa(c.payout ?? 0)}${
+        (c.payout ?? 0) === 0 ? '\n\nAttention : avec si peu de cotisations, tout part en commission.' : ''
+      }\n\nLa carte sera clôturée et vous ne pourrez plus cotiser.`,
       [
         { text: 'Annuler', style: 'cancel' },
-        { text: 'Retirer', onPress: () => withdraw.mutate() },
+        { text: c.next_day_index === null ? 'Retirer' : 'Arrêter', onPress: () => withdraw.mutate() },
       ],
     );
 
@@ -108,11 +110,11 @@ export default function CardDetail() {
             )}
             {c.can_withdraw ? (
               <View className="mt-3">
-                <Button title="Retirer" variant={c.next_day_index === null ? 'primary' : 'outline'} onPress={confirmWithdraw} loading={withdraw.isPending} />
+                <Button title={c.next_day_index === null ? 'Retirer' : 'Arrêter la carte et retirer'} variant={c.next_day_index === null ? 'primary' : 'outline'} onPress={confirmWithdraw} loading={withdraw.isPending} />
               </View>
             ) : (
               <Text className="mt-4 text-center text-sm text-muted">
-                Le retrait sera possible quand toutes les cases seront cotisées. La plateforme retient alors une cotisation.
+                Cotisez une première case pour pouvoir arrêter la carte à tout moment. La plateforme retient une cotisation.
               </Text>
             )}
           </>

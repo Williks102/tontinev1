@@ -76,8 +76,8 @@ export default function NewCard() {
             Total cotisé : <Text className="font-semibold">{formatFcfa(total)}</Text>
           </Text>
           <Text className="mt-1 text-ink">
-            Au retrait, la plateforme retient une cotisation ({formatFcfa(dailyNumber)}) : vous recevrez{' '}
-            <Text className="font-semibold">{formatFcfa(Math.max(0, total - dailyNumber))}</Text>.
+            Au retrait, la plateforme retient une cotisation ({formatFcfa(dailyNumber)}) : si vous allez au bout, vous recevrez{' '}
+            <Text className="font-semibold">{formatFcfa(Math.max(0, total - dailyNumber))}</Text>. Vous pouvez arrêter la carte à tout moment (même commission).
           </Text>
         </View>
       ) : null}
