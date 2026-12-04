@@ -46,3 +46,34 @@ export interface Deposit {
   payment_url: string | null;
   created_at: string;
 }
+
+export interface Card {
+  id: string;
+  title: string;
+  daily_amount: number;
+  total_days: number;
+  status: 'active' | 'completed';
+  paid_count: number;
+  paid_total: number;
+  /** Indice (à partir de 0) de la prochaine case à cotiser ; null si complète ou clôturée. */
+  next_day_index: number | null;
+  can_withdraw: boolean;
+  /** Commission retenue (ou à retenir) : une cotisation. */
+  commission: number | null;
+  /** Somme versée (ou qui serait versée) au retrait. */
+  payout: number | null;
+  /** Indices des cases cotisées (présent sur le détail d'une carte). */
+  paid_days?: number[];
+  created_at: string;
+  completed_at: string | null;
+}
+
+export interface CardWithBalance {
+  card: Card;
+  balance: number;
+}
+
+export interface CardWithdrawal extends CardWithBalance {
+  commission: number;
+  payout: number;
+}

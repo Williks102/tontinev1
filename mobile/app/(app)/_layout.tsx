@@ -7,6 +7,9 @@ export default function AppLayout() {
     <Stack screenOptions={{ headerTintColor: colors.brand, headerTitleStyle: { color: colors.ink } }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="recharge" options={{ title: 'Recharger mon portefeuille' }} />
+      <Stack.Screen name="cards/index" options={{ title: 'Mes cartes' }} />
+      <Stack.Screen name="cards/new" options={{ title: 'Nouvelle carte' }} />
+      <Stack.Screen name="cards/[id]" options={{ title: 'Ma carte' }} />
     </Stack>
   );
 }

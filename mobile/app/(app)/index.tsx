@@ -40,6 +40,9 @@ export default function Home() {
       </View>
 
       <Button title="Recharger" onPress={() => router.push('/recharge')} />
+      <View className="mt-3">
+        <Button title="Mes cartes d'épargne" variant="outline" onPress={() => router.push('/cards')} />
+      </View>
 
       <Text className="mb-3 mt-8 text-lg font-semibold text-ink">Dernières opérations</Text>
       {wallet.data.transactions.data.length === 0 ? (

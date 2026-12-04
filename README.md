@@ -59,14 +59,29 @@ Toutes les routes sont sous `/api`. Le jeton s'envoie dans l'en-tête `Authoriza
 | POST | `/webhooks/feexpay` | Webhook FeexPay (signature HMAC-SHA256 vérifiée) |
 | POST | `/webhooks/paystack` | Webhook Paystack (signature HMAC-SHA512 vérifiée) |
 
+| GET | `/cards` | Mes cartes d'épargne avec leur progression |
+| POST | `/cards` | Crée une carte (`title`, `daily_amount`, `total_days`) |
+| GET | `/cards/{id}` | Détail d'une carte (cases cotisées) |
+| POST | `/cards/{id}/pay` | Cotise la prochaine case (`day_index`) : débite le portefeuille |
+| POST | `/cards/{id}/withdraw` | Retire la carte : verse tout sauf une cotisation (commission) et la clôture |
+
 **Règle d'or de la recharge** : le portefeuille n'est crédité qu'après avoir relu l'état réel de la transaction chez le prestataire. Le corps d'un webhook sert seulement de déclencheur ; un envoi rejoué ou un montant différent ne crédite jamais deux fois ni à tort.
 
 ## Configurer les paiements
 
 Dans Render (ou `backend/.env` en local) : `FEEXPAY_API_KEY`, `FEEXPAY_SHOP_ID`, `FEEXPAY_WEBHOOK_SECRET` pour FeexPay ; `PAYSTACK_SECRET_KEY` pour Paystack. Dans le tableau de bord de chaque prestataire, l'URL du webhook est `https://<votre-service>.onrender.com/api/webhooks/feexpay` (ou `/paystack`). `ADMIN_PHONE` et `ADMIN_PASSWORD` (12 caractères minimum) créent le compte administrateur au démarrage.
 
+## Essayer sans paiement réel
+
+Tant que les paiements ne sont pas branchés, un compte de test se crédite en local (commande refusée en production) :
+
+```bash
+cd backend && php artisan tontine:test-credit 0707000001 60000
+```
+
 ## État d'avancement
 
 - **Sprint 0 (fait)** : squelettes Laravel et Expo, Docker, `render.yaml`, CI.
 - **Sprint 1 (fait, à valider avec de vrais identifiants de test)** : inscription et connexion, portefeuille avec journal immuable, recharge FeexPay puis Paystack, écrans mobiles (connexion, inscription, solde, recharge). Non fait : vérification du numéro par OTP.
-- **Prochain sprint** : carte individuelle (voir `SPEC.md` §9).
+- **Sprint 2 (fait)** : carte d'épargne individuelle (création, cotisation dans l'ordre, retrait avec commission d'une cotisation) et ses écrans mobiles (liste, création, grille de cases). Décisions par défaut à confirmer : retrait seulement quand toutes les cases sont cotisées (`CARD_EARLY_WITHDRAWAL=true` pour l'autoriser avant), 10 cartes actives maximum par utilisateur, aucune règle de calendrier (une case par jour n'est pas imposée).
+- **Prochain sprint** : bulles collectives (voir `SPEC.md` §9).
