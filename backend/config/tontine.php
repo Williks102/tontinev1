@@ -29,6 +29,17 @@ return [
         'early_withdrawal' => (bool) env('CARD_EARLY_WITHDRAWAL', true),
     ],
 
+    /*
+    | Bulle collective (SPEC.md §3). La commission s'ajoute à la cotisation de chaque position.
+    */
+    'bubble' => [
+        // Commission en points de base : 1000 = 10 %
+        'commission_bps' => (int) env('BUBBLE_COMMISSION_BPS', 1000),
+        'max_positions_per_member' => (int) env('BUBBLE_MAX_POSITIONS_PER_MEMBER', 2),
+        'max_positions' => 100,
+        'min_contribution' => 500,
+    ],
+
     // Domaine servant à fabriquer l'adresse e-mail exigée par Paystack quand l'utilisateur n'en a pas
     'placeholder_email_domain' => env('PLACEHOLDER_EMAIL_DOMAIN', 'users.tontinepro.invalid'),
 ];
