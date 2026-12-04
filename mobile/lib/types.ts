@@ -1,0 +1,228 @@
+export interface User {
+  id: string;
+  full_name: string;
+  phone: string;
+  email: string | null;
+  role: 'user' | 'admin';
+  balance: number;
+  referral_code: string;
+  identity_status: 'none' | 'pending' | 'verified' | 'rejected';
+  phone_verified: boolean;
+}
+
+export interface AuthResponse {
+  user: User;
+  token: string;
+}
+
+export interface WalletTransaction {
+  id: string;
+  type: string;
+  /** Signé : positif = crédit, négatif = débit (XOF). */
+  amount: number;
+  balance_after: number;
+  description: string;
+  created_at: string;
+}
+
+export interface Wallet {
+  balance: number;
+  transactions: { data: WalletTransaction[] };
+}
+
+export interface PaymentMethods {
+  providers: ('feexpay' | 'paystack')[];
+  networks: { code: string; label: string }[];
+  min: number;
+  max: number;
+  currency: string;
+}
+
+export interface Deposit {
+  id: string;
+  provider: 'feexpay' | 'paystack';
+  network: string | null;
+  amount: number;
+  status: 'pending' | 'succeeded' | 'failed' | 'review';
+  payment_url: string | null;
+  created_at: string;
+}
+
+export interface Card {
+  id: string;
+  title: string;
+  daily_amount: number;
+  total_days: number;
+  status: 'active' | 'completed';
+  paid_count: number;
+  paid_total: number;
+  /** Indice (à partir de 0) de la prochaine case à cotiser ; null si complète ou clôturée. */
+  next_day_index: number | null;
+  /** Jours manqués depuis la création (le jour 1 est dû le jour de la création). */
+  days_behind: number;
+  /** Somme pour cotiser tous les jours manqués en un seul paiement. */
+  catch_up_amount: number;
+  can_withdraw: boolean;
+  /** Commission retenue (ou à retenir) : une cotisation. */
+  commission: number | null;
+  /** Somme versée (ou qui serait versée) au retrait. */
+  payout: number | null;
+  /** Indices des cases cotisées (présent sur le détail d'une carte). */
+  paid_days?: number[];
+  created_at: string;
+  completed_at: string | null;
+}
+
+export interface CardWithBalance {
+  card: Card;
+  balance: number;
+}
+
+export interface CardWithdrawal extends CardWithBalance {
+  commission: number;
+  payout: number;
+}
+
+export type BubbleStatus = 'filling' | 'ready' | 'active' | 'completed' | 'cancelled';
+
+export interface BubbleMember {
+  slot_number: number;
+  full_name: string;
+  is_me: boolean;
+  has_received: boolean;
+}
+
+export interface BubbleCycle {
+  cycle_number: number;
+  beneficiary_name: string;
+  is_mine: boolean;
+  opens_at: string;
+  due_at: string;
+  status: 'pending' | 'paid' | 'paid_partial';
+  is_open: boolean;
+  collected: number;
+  paid_out: number;
+  /** Ce que je dois pour ce tour (cotisation + commission) ; null si je n'y participe pas. */
+  my_amount: number | null;
+  my_status: 'due' | 'paid' | 'paid_late' | null;
+  can_pay: boolean;
+}
+
+export interface Bubble {
+  id: string;
+  name: string;
+  status: BubbleStatus;
+  pot_amount: number;
+  max_positions: number;
+  filled_positions: number;
+  contribution_amount: number;
+  fee_amount: number;
+  per_position_amount: number;
+  period_unit: 'days' | 'month';
+  period_value: number;
+  max_positions_per_member: number;
+  start_date: string | null;
+  current_cycle: number;
+  my_positions: number;
+  my_slot_numbers: number[];
+  can_join: boolean;
+  max_join_positions: number;
+  can_leave: boolean;
+  members: BubbleMember[];
+  cycles: BubbleCycle[];
+}
+
+export interface BubbleWithBalance {
+  bubble: Bubble;
+  balance: number;
+}
+
+export type WithdrawalStatus = 'pending' | 'approved' | 'paid' | 'rejected' | 'cancelled';
+
+export interface Withdrawal {
+  id: string;
+  amount: number;
+  network: string;
+  phone: string;
+  status: WithdrawalStatus;
+  can_cancel: boolean;
+  reject_reason: string | null;
+  paid_at: string | null;
+  created_at: string;
+  /** Présents uniquement dans la vue administrateur. */
+  user?: { id: string; full_name: string };
+  payout_reference?: string | null;
+}
+
+export interface WithdrawalWithBalance {
+  withdrawal: Withdrawal;
+  balance: number;
+}
+
+export interface AdminStats {
+  users: number;
+  wallet_total: number;
+  active_cards: number;
+  active_bubbles: number;
+  open_bubbles: number;
+  pending_withdrawals: number;
+  approved_withdrawals: number;
+  withdrawals_in_progress_amount: number;
+  bubble_fees_collected: number;
+}
+
+export interface AdminBubble {
+  id: string;
+  name: string;
+  status: BubbleStatus;
+  pot_amount: number;
+  max_positions: number;
+  filled_positions: number | null;
+  contribution_amount: number;
+  fee_amount: number;
+  period_unit: 'days' | 'month';
+  period_value: number;
+  start_date: string | null;
+  current_cycle: number;
+}
+
+export interface ReferralOverview {
+  code: string;
+  rules: { referrer_bonus: number; referee_bonus: number; min_first_deposit: number };
+  total_referred: number;
+  total_rewarded: number;
+  total_earned: number;
+  referrals: { name: string; status: 'pending' | 'rewarded' | 'skipped'; bonus: number; created_at: string }[];
+}
+
+export interface SupportMessage {
+  id: string;
+  from_admin: boolean;
+  content: string;
+  created_at: string;
+}
+
+export interface AdminSetting {
+  key: string;
+  label: string;
+  hint: string;
+  min: number;
+  max: number;
+  default: number;
+  value: number;
+}
+
+export interface AdminIdentityRequest {
+  id: string;
+  user: { id: string; full_name: string };
+  document_url: string | null;
+  selfie_url: string | null;
+  created_at: string;
+}
+
+export interface AdminSupportThread {
+  user_id: string;
+  full_name: string | null;
+  unread: number;
+  last_at: string;
+}

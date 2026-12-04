@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Tontine Pro",
+    "slug": "tontine-pro",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "tontinepro",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.tontinepro.app",
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      ["expo-image-picker", { "photosPermission": "Tontine Pro a besoin de vos photos pour envoyer votre pièce d'identité.", "cameraPermission": "Tontine Pro a besoin de l'appareil photo pour votre pièce d'identité et votre selfie." }]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
