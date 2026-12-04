@@ -13,6 +13,6 @@ class HealthTest extends TestCase
 
     public function test_protected_route_requires_token(): void
     {
-        $this->getJson('/api/user')->assertUnauthorized();
+        $this->getJson('/api/auth/me')->assertUnauthorized();
     }
 }

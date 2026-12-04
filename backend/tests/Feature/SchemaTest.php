@@ -57,6 +57,6 @@ class SchemaTest extends TestCase
         $user = User::factory()->create();
         $token = $user->createToken('test')->plainTextToken;
 
-        $this->withToken($token)->getJson('/api/user')->assertOk()->assertJsonPath('id', $user->id);
+        $this->withToken($token)->getJson('/api/auth/me')->assertOk()->assertJsonPath('id', $user->id);
     }
 }

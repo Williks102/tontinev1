@@ -13,7 +13,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'feexpay.signature' => \App\Http\Middleware\VerifyFeexPaySignature::class,
+            'paystack.signature' => \App\Http\Middleware\VerifyPaystackSignature::class,
+            'not.banned' => \App\Http\Middleware\EnsureNotBanned::class,
+            'admin' => \App\Http\Middleware\EnsureAdmin::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

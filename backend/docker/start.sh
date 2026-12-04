@@ -18,6 +18,9 @@ sed -ri "s/<VirtualHost \*:80>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-avai
 # Migrations automatiques à chaque déploiement
 php artisan migrate --force
 
+# Compte administrateur (créé seulement si ADMIN_PHONE et ADMIN_PASSWORD sont définis ; mot de passe jamais affiché)
+php artisan db:seed --class=AdminSeeder --force
+
 # Caches de production
 php artisan config:cache
 php artisan route:cache
