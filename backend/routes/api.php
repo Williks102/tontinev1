@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CardController;
 use App\Http\Controllers\DepositController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\WebhookController;
@@ -12,8 +13,8 @@ Route::post('webhooks/paystack', [WebhookController::class, 'paystack'])->middle
 
 // --- Authentification ---
 Route::prefix('auth')->group(function () {
-    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1');
-    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1,register');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1,login');
 
     Route::middleware(['auth:sanctum', 'not.banned'])->group(function () {
         Route::get('me', [AuthController::class, 'me']);
@@ -25,6 +26,13 @@ Route::prefix('auth')->group(function () {
 Route::middleware(['auth:sanctum', 'not.banned'])->group(function () {
     Route::get('wallet', [WalletController::class, 'show']);
     Route::get('wallet/methods', [WalletController::class, 'methods']);
-    Route::post('wallet/deposits', [DepositController::class, 'store'])->middleware('throttle:10,1');
-    Route::get('wallet/deposits/{deposit}', [DepositController::class, 'show'])->whereUuid('deposit')->middleware('throttle:60,1');
+    Route::post('wallet/deposits', [DepositController::class, 'store'])->middleware('throttle:10,1,deposit-create');
+    Route::get('wallet/deposits/{deposit}', [DepositController::class, 'show'])->whereUuid('deposit')->middleware('throttle:60,1,deposit-show');
+
+    // Carte d'épargne individuelle
+    Route::get('cards', [CardController::class, 'index']);
+    Route::post('cards', [CardController::class, 'store'])->middleware('throttle:20,1,card-create');
+    Route::get('cards/{card}', [CardController::class, 'show'])->whereUuid('card');
+    Route::post('cards/{card}/pay', [CardController::class, 'pay'])->whereUuid('card')->middleware('throttle:60,1,card-pay');
+    Route::post('cards/{card}/withdraw', [CardController::class, 'withdraw'])->whereUuid('card')->middleware('throttle:10,1,card-withdraw');
 });

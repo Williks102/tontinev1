@@ -13,6 +13,21 @@ return [
     'deposit_min' => (int) env('DEPOSIT_MIN', 500),
     'deposit_max' => (int) env('DEPOSIT_MAX', 1_000_000),
 
+    /*
+    | Carte d'épargne individuelle (SPEC.md §2). Valeurs par défaut à confirmer avec la cliente.
+    | La commission de la plateforme est d'une cotisation (daily_amount), retenue au retrait.
+    */
+    'card' => [
+        'daily_min' => (int) env('CARD_DAILY_MIN', 100),
+        'daily_max' => (int) env('CARD_DAILY_MAX', 100_000),
+        'days_min' => 2,
+        'days_max' => (int) env('CARD_DAYS_MAX', 366),
+        // Cartes actives simultanées par utilisateur (anti-abus)
+        'max_active' => (int) env('CARD_MAX_ACTIVE', 10),
+        // SPEC.md §8 point 2 : retrait avant la fin de la période. Désactivé par défaut (règle décrite : à la fin).
+        'early_withdrawal' => (bool) env('CARD_EARLY_WITHDRAWAL', false),
+    ],
+
     // Domaine servant à fabriquer l'adresse e-mail exigée par Paystack quand l'utilisateur n'en a pas
     'placeholder_email_domain' => env('PLACEHOLDER_EMAIL_DOMAIN', 'users.tontinepro.invalid'),
 ];
