@@ -118,9 +118,10 @@ Objectif : une interface **belle, moderne et utilisable au téléphone**. Règle
 4. **Un seul bouton doré par écran** : c'est l'action principale (`Button` variante `primary`). Les actions secondaires ont un contour violet (`outline`).
 5. **Formulaires** : libellé toujours visible au-dessus du champ (`TextField`), erreur sous le champ, choix courts en puces (`Chip`), bouton principal dans la barre d'action collée en bas (`ActionBar`) pour que l'utilisateur ne le cherche pas sous le clavier.
 6. **Chaque liste a ses trois états** : chargement, vide (avec une phrase qui dit quoi faire) et erreur (avec « Réessayer », `ErrorState`).
-7. **Navigation** : barre du bas de 4 à 5 entrées au plus, le reste dans « Plus ». Client : Accueil, Cartes, Bulles, Portefeuille. Administrateur : Tableau de bord, Retraits, Recharges, Bulles, Plus ; un compte `admin` ne voit **jamais** l'application cliente (et inversement), mais le contrôle d'accès reste fait côté serveur.
+7. **Navigation** : barre du bas de 4 à 5 entrées au plus, le reste dans « Plus ». Client : Accueil, Cartes, Bulles, Portefeuille. Administrateur : Tableau de bord, Retraits, Recharges, Épargnes (cartes et bulles), Plus ; un compte `admin` ne voit **jamais** l'application cliente (et inversement), mais le contrôle d'accès reste fait côté serveur.
 8. **Thème clair uniquement** en V1 (`userInterfaceStyle: light`). Animations de 200 ms au plus ; aucune animation indispensable à la compréhension, et respecter la réduction des animations du système.
 9. **Montants** : toujours en FCFA entiers, séparateur d'espace (`formatFcfa`), jamais de décimales ; les textes d'interface sont en français.
-10. **Méthode** : relire ces règles avant d'ajouter un écran ; vérifier sur téléphone à 360 px ; une PR par étape de refonte, avec la liste de ce qui n'a pas pu être vérifié.
+10. **Éléments cliquables** : une tuile de chiffre (tableau de bord) ouvre le détail correspondant et le dit à l'accessibilité (`accessibilityRole="button"`, libellé complet) ; un chevron signale qu'elle est interactive.
+11. **Méthode** : relire ces règles avant d'ajouter un écran ; vérifier sur téléphone à 360 px ; une PR par étape de refonte, avec la liste de ce qui n'a pas pu être vérifié.
 
 **Écarts connus à combler** (ne pas les présenter comme faits) : police Inter non embarquée (l'application utilise la police du système) ; les écrans d'identité, de support et de parrainage n'ont que les nouvelles couleurs, sans refonte.

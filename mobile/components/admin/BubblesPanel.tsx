@@ -12,7 +12,7 @@ import { colors } from '@/lib/theme';
 import { ApiError } from '@/services/api';
 import { cancelAdminBubble, createAdminBubble, fetchAdminBubbles, startAdminBubble } from '@/services/admin';
 
-export default function AdminBubbles() {
+export function BubblesPanel() {
   const queryClient = useQueryClient();
   const list = useQuery({ queryKey: ['admin', 'bubbles'], queryFn: fetchAdminBubbles });
   const [name, setName] = useState('');
