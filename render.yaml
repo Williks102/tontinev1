@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: tontine-api
+    runtime: docker
+    region: frankfurt
+    plan: free # passer à starter (ou plus) avant la production : l'offre gratuite s'endort
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false # à renseigner : php artisan key:generate --show
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        sync: false # chaîne Neon (hôte direct, sans -pooler, sslmode=require)
+      - key: SESSION_DRIVER
+        value: file
+      - key: CACHE_STORE
+        value: file
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: LOG_CHANNEL
+        value: stderr

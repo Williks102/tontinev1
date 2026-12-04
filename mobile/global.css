@@ -1,0 +1,21 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
+
+/*
+ * Identité Tontine Pro (violet et or, d'après la maquette).
+ * Les mêmes valeurs existent dans lib/theme.ts pour les props qui n'acceptent pas de classes.
+ */
+@theme {
+  --color-brand: #6b3aa0;
+  --color-brand-dark: #55307f;
+  --color-brand-soft: #f1eaf8;
+  --color-gold: #ffa500;
+  --color-ink: #333333;
+  --color-muted: #666666;
+  --color-line: #e2e8f0;
+  --color-surface: #f8f9fa;
+  --color-success: #4caf50;
+  --color-danger: #dc2626;
+}
