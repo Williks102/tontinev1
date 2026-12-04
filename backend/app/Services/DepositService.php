@@ -137,6 +137,9 @@ class DepositService
             );
             $locked->forceFill(['status' => Deposit::SUCCEEDED, 'credited_at' => now()])->save();
 
+            // Parrainage : la première vraie recharge du filleul déclenche (ou non) le bonus, dans la même transaction
+            app(ReferralService::class)->onDeposit($locked->user_id, $locked->amount);
+
             return self::RESULT_CREDITED;
         });
     }

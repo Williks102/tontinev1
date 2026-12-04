@@ -34,6 +34,7 @@ class User extends Authenticatable
         return [
             'balance' => 'integer',
             'is_banned' => 'boolean',
+            'phone_verified_at' => 'datetime',
             'password_hash' => 'hashed',
         ];
     }

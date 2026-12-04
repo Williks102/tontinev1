@@ -35,6 +35,7 @@ class AuthController extends Controller
                 'referred_by' => $referrer?->id,
             ]);
             $user->save();
+            app(\App\Services\ReferralService::class)->link($user, $referrer);
 
             return $user;
         });

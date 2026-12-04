@@ -49,6 +49,22 @@ return [
         'max_pending' => (int) env('WITHDRAWAL_MAX_PENDING', 3),
     ],
 
+    /*
+    | Vérification du numéro par SMS. Activer OTP_REQUIRED seulement quand un prestataire SMS est branché
+    | (SmsGateway) : sinon plus personne ne pourrait recharger ni retirer.
+    */
+    'otp' => [
+        'required' => (bool) env('OTP_REQUIRED', false),
+        'ttl_minutes' => 5,
+        'max_attempts' => 5,
+        'resend_seconds' => 60,
+    ],
+
+    // Vérification d'identité (pièce + selfie, validée par un administrateur)
+    'identity' => [
+        'required_for_withdrawal' => (bool) env('IDENTITY_REQUIRED_FOR_WITHDRAWAL', false),
+    ],
+
     // Compte de service Firebase (JSON brut ou base64), uniquement par l'environnement. Absent : push désactivé.
     'push' => [
         'firebase_credentials' => env('FIREBASE_CREDENTIALS'),

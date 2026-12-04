@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'paystack.signature' => \App\Http\Middleware\VerifyPaystackSignature::class,
             'not.banned' => \App\Http\Middleware\EnsureNotBanned::class,
             'admin' => \App\Http\Middleware\EnsureAdmin::class,
+            'phone.verified' => \App\Http\Middleware\EnsurePhoneVerified::class,
+            'identity.verified' => \App\Http\Middleware\EnsureIdentityVerified::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
