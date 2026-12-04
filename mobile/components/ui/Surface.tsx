@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps, ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors } from '@/lib/theme';
 
@@ -15,13 +16,47 @@ export function IconBadge({ name, tone = 'brand' }: { name: IconName; tone?: 'br
   );
 }
 
-/** Petit libellé d'état arrondi. */
-export function Pill({ children, tone = 'brand' }: { children: ReactNode; tone?: 'brand' | 'gold' | 'muted' }) {
-  const bg = tone === 'gold' ? 'bg-gold-soft' : tone === 'muted' ? 'bg-surface' : 'bg-brand-soft';
-  const fg = tone === 'gold' ? 'text-gold-ink' : tone === 'muted' ? 'text-muted' : 'text-brand';
+export type Tone = 'brand' | 'gold' | 'muted' | 'success' | 'danger';
+
+const TONES: Record<Tone, { box: string; text: string; dot: string }> = {
+  brand: { box: 'bg-brand-soft', text: 'text-brand', dot: 'bg-brand' },
+  gold: { box: 'bg-gold-soft', text: 'text-gold-ink', dot: 'bg-gold' },
+  muted: { box: 'bg-surface', text: 'text-muted', dot: 'bg-muted' },
+  success: { box: 'bg-success-soft', text: 'text-success', dot: 'bg-success' },
+  danger: { box: 'bg-danger-soft', text: 'text-danger', dot: 'bg-danger' },
+};
+
+/** Pastille d'état : du texte toujours, la couleur et le point ne font que renforcer (jamais l'information seule). */
+export function Pill({ children, tone = 'brand' }: { children: ReactNode; tone?: Tone }) {
+  const t = TONES[tone];
   return (
-    <View className={`rounded-full px-3 py-1.5 ${bg}`}>
-      <Text className={`text-xs font-bold ${fg}`}>{children}</Text>
+    <View className={`flex-row items-center gap-1.5 rounded-full px-3 py-1.5 ${t.box}`}>
+      <View accessibilityElementsHidden importantForAccessibility="no" className={`h-1.5 w-1.5 rounded-full ${t.dot}`} />
+      <Text className={`text-xs font-bold ${t.text}`}>{children}</Text>
+    </View>
+  );
+}
+
+/** Puce de choix (zone tactile de 44 px au moins). */
+export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      className={`min-h-[44px] items-center justify-center rounded-full border-2 px-4 ${selected ? 'border-brand bg-brand' : 'border-line bg-white'}`}
+    >
+      <Text className={`text-sm font-bold ${selected ? 'text-white' : 'text-ink'}`}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** Barre d'action collée en bas d'un formulaire (bouton principal toujours visible, ombre légère). */
+export function ActionBar({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View className="border-t border-line bg-white px-5 pt-3 shadow-lg" style={{ paddingBottom: Math.max(insets.bottom, 12) }}>
+      {children}
     </View>
   );
 }

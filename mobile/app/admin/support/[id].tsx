@@ -42,7 +42,7 @@ export default function AdminThread() {
         ))}
       </ScrollView>
       <View className="border-t border-line bg-white p-3">
-        <TextInput value={text} onChangeText={setText} multiline maxLength={1000} placeholder="Votre réponse" placeholderTextColor="#94a3b8" className="mb-2 max-h-28 rounded-xl border border-line px-4 py-2 text-base text-ink" />
+        <TextInput value={text} onChangeText={setText} multiline maxLength={1000} placeholder="Votre réponse" placeholderTextColor={colors.muted} className="mb-2 max-h-28 rounded-xl border border-line px-4 py-2 text-base text-ink" />
         <Button title="Répondre" onPress={() => reply.mutate()} loading={reply.isPending} disabled={!text.trim()} />
       </View>
     </KeyboardAvoidingView>

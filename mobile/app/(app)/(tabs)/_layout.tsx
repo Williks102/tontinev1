@@ -20,7 +20,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.brand,
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelStyle: { fontSize: 12, fontWeight: '700' },
-        tabBarStyle: { backgroundColor: '#fff', borderTopColor: colors.line, minHeight: 64, paddingTop: 6 },
+        tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.line, minHeight: 64, paddingTop: 6 },
       }}
     >
       <Tabs.Screen name="index" options={tab('Accueil', 'home', 'home-outline')} />

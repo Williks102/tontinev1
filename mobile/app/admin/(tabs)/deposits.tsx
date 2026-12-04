@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { ErrorState } from '@/components/ui/ErrorState';
-import { Pill } from '@/components/ui/Surface';
+import { Chip, Pill, type Tone } from '@/components/ui/Surface';
 import { formatFcfa } from '@/lib/format';
 import { networkLabel } from '@/lib/network';
 import { colors } from '@/lib/theme';
@@ -18,10 +18,10 @@ const FILTERS: { key: string; label: string }[] = [
   { key: 'failed', label: 'Échouées' },
 ];
 
-const STATUS: Record<AdminDeposit['status'], { label: string; tone: 'brand' | 'gold' | 'muted' }> = {
-  succeeded: { label: 'Créditée', tone: 'brand' },
+const STATUS: Record<AdminDeposit['status'], { label: string; tone: Tone }> = {
+  succeeded: { label: 'Créditée', tone: 'success' },
   pending: { label: 'En attente', tone: 'muted' },
-  failed: { label: 'Échouée', tone: 'muted' },
+  failed: { label: 'Échouée', tone: 'danger' },
   review: { label: 'À vérifier', tone: 'gold' },
 };
 
@@ -31,17 +31,9 @@ export default function AdminDeposits() {
 
   return (
     <View className="flex-1 bg-surface">
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="max-h-14 grow-0" contentContainerClassName="gap-2 px-5 py-2">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="max-h-16 grow-0" contentContainerClassName="gap-2 px-5 py-2">
         {FILTERS.map((f) => (
-          <Pressable
-            key={f.key}
-            accessibilityRole="button"
-            accessibilityState={{ selected: status === f.key }}
-            onPress={() => setStatus(f.key)}
-            className={`min-h-[40px] justify-center rounded-full border-2 px-4 ${status === f.key ? 'border-brand bg-brand' : 'border-line bg-white'}`}
-          >
-            <Text className={`text-sm font-bold ${status === f.key ? 'text-white' : 'text-ink'}`}>{f.label}</Text>
-          </Pressable>
+          <Chip key={f.key} label={f.label} selected={status === f.key} onPress={() => setStatus(f.key)} />
         ))}
       </ScrollView>
 

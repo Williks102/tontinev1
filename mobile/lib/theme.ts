@@ -12,4 +12,7 @@ export const colors = {
   surface: '#f7f5fb',
   success: '#1f7a4d',
   danger: '#c0392b',
+  successSoft: '#e6f4ec',
+  dangerSoft: '#fbe9e6',
+  white: '#ffffff',
 } as const;
