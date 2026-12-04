@@ -73,6 +73,14 @@ Toutes les routes sont sous `/api`. Le jeton s'envoie dans l'en-tête `Authoriza
 | POST | `/admin/bubbles/{id}/start` | Go : bulle complète requise, crée les tours (`start_date` facultative) |
 | POST | `/admin/bubbles/{id}/cancel` | Annule une bulle non démarrée |
 | POST | `/admin/bubbles/{id}/cycles/{n}/close` | Clôture manuelle d'un tour ouvert (idempotente) |
+| GET | `/withdrawals` | Mes retraits |
+| POST | `/withdrawals` | Demande un retrait Mobile Money (`amount`, `network`, `phone`) : le montant est débité tout de suite |
+| POST | `/withdrawals/{id}/cancel` | Annule un retrait en attente (remboursé) |
+| POST/DELETE | `/devices` | Enregistre / retire le jeton push de l'appareil |
+| GET | `/admin/stats`, `/admin/audit`, `/admin/users?q=` | Tableau de bord, journal d'audit, utilisateurs (admin) |
+| POST | `/admin/users/{id}/ban`, `/unban` | Suspend / réactive (déconnecte immédiatement ; un admin ne se suspend pas) |
+| GET | `/admin/withdrawals?status=` | Retraits à traiter (admin) |
+| POST | `/admin/withdrawals/{id}/approve`, `/paid`, `/reject` | Valide ; marque envoyé (`payout_reference`) ; refuse avec `reason` et remboursement |
 
 Les tours échus sont clôturés par `php artisan bubbles:close-due` (planifié toutes les 5 minutes) et aussi à la consultation d'une bulle. **Sur l'offre gratuite de Render le service s'endort : le planificateur ne tourne pas** ; il faut un service payant ou un cron externe qui appelle la commande.
 
@@ -96,4 +104,5 @@ cd backend && php artisan tontine:test-credit 0707000001 60000
 - **Sprint 1 (fait, à valider avec de vrais identifiants de test)** : inscription et connexion, portefeuille avec journal immuable, recharge FeexPay puis Paystack, écrans mobiles (connexion, inscription, solde, recharge). Non fait : vérification du numéro par OTP.
 - **Sprint 2 (fait)** : carte d'épargne individuelle (création, cotisation dans l'ordre, retrait avec commission d'une cotisation) et ses écrans mobiles (liste, création, grille de cases). Décisions de la cliente : la carte peut être arrêtée à tout moment (même commission d'une cotisation), cotisation minimum de 500 FCFA, pas de calendrier imposé mais un rattrapage des jours manqués en un seul paiement (`count` sur `/cards/{id}/pay`), pas de suppression de carte. Par défaut : 10 cartes actives maximum par utilisateur.
 - **Sprint 3 (fait)** : bulles collectives. Backend : création par l'admin, adhésion par ordre d'arrivée, sortie avant le go, go, tours, cotisation (cotisation + 10 % de commission), versement à l'échéance de ce qui est réellement encaissé, cotisation tardive transmise, arriérés imputés sur la cagnotte du preneur, clôture idempotente, conservation de l'argent testée. Mobile : liste, détail avec ordre de passage, tours et bouton de paiement. **Pas de console admin mobile** (API seulement, Sprint 4). **Non fait, en attente de la cliente** : départ en cours de bulle, remplacement d'un membre.
-- **Prochain sprint** : retraits Mobile Money validés par l'admin, console admin, notifications push (voir `SPEC.md` §9).
+- **Sprint 4 (fait, push à valider avec un vrai projet Firebase)** : retraits Mobile Money (débit à la demande, validation puis envoi par l'admin qui saisit la référence du transfert, refus ou annulation avec remboursement unique, plafonds 1 000 à 500 000 FCFA et 3 retraits en cours, valeurs par défaut à valider), API admin (utilisateurs, suspension, statistiques, journal d'audit en ajout seul), console admin mobile (statistiques, retraits, bulles : création, go, annulation), notifications push FCM (retrait validé / envoyé / refusé, cagnotte reçue) et rappels quotidiens à 9 h (cotisation de bulle sous 24 h, carte en retard) via `php artisan reminders:send`. **Le virement du retrait est fait à la main par l'admin** : aucun envoi automatique vers un prestataire. Variable `FIREBASE_CREDENTIALS` (JSON du compte de service, jamais dans le dépôt). **Non fait côté mobile** : enregistrement du jeton push (`POST /devices`), qui demande `expo-notifications` et un `google-services.json` du projet Firebase.
+- **Prochain sprint** : vérification d'identité, OTP, parrainage, support (Sprint 5, voir `SPEC.md` §9).

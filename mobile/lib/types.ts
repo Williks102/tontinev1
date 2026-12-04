@@ -135,3 +135,52 @@ export interface BubbleWithBalance {
   bubble: Bubble;
   balance: number;
 }
+
+export type WithdrawalStatus = 'pending' | 'approved' | 'paid' | 'rejected' | 'cancelled';
+
+export interface Withdrawal {
+  id: string;
+  amount: number;
+  network: string;
+  phone: string;
+  status: WithdrawalStatus;
+  can_cancel: boolean;
+  reject_reason: string | null;
+  paid_at: string | null;
+  created_at: string;
+  /** Présents uniquement dans la vue administrateur. */
+  user?: { id: string; full_name: string };
+  payout_reference?: string | null;
+}
+
+export interface WithdrawalWithBalance {
+  withdrawal: Withdrawal;
+  balance: number;
+}
+
+export interface AdminStats {
+  users: number;
+  wallet_total: number;
+  active_cards: number;
+  active_bubbles: number;
+  open_bubbles: number;
+  pending_withdrawals: number;
+  approved_withdrawals: number;
+  withdrawals_in_progress_amount: number;
+  bubble_fees_collected: number;
+}
+
+export interface AdminBubble {
+  id: string;
+  name: string;
+  status: BubbleStatus;
+  pot_amount: number;
+  max_positions: number;
+  filled_positions: number | null;
+  contribution_amount: number;
+  fee_amount: number;
+  period_unit: 'days' | 'month';
+  period_value: number;
+  start_date: string | null;
+  current_cycle: number;
+}

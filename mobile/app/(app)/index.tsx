@@ -44,6 +44,14 @@ export default function Home() {
         <Button title="Mes cartes d'épargne" variant="outline" onPress={() => router.push('/cards')} />
       </View>
       <View className="mt-3">
+        <Button title="Retirer de l'argent" variant="outline" onPress={() => router.push('/withdraw')} />
+      </View>
+      {user?.role === 'admin' ? (
+        <View className="mt-3">
+          <Button title="Administration" variant="outline" onPress={() => router.push('/admin')} />
+        </View>
+      ) : null}
+      <View className="mt-3">
         <Button title="Bulles collectives" variant="outline" onPress={() => router.push('/bubbles')} />
       </View>
 

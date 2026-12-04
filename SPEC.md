@@ -108,7 +108,7 @@ Tableau de bord (position, cycle courant, bénéficiaire, montant collecté), ge
 
 - Chaque utilisateur a un **portefeuille** interne (`balance`, `BIGINT`, jamais négatif : `CHECK (balance >= 0)`).
 - **Recharge** par Mobile Money (FeexPay et/ou Paystack). Le portefeuille n'est crédité **qu'après confirmation du webhook** (signature vérifiée, idempotent). Aucune recharge « fictive ».
-- **Retrait** : l'utilisateur demande un retrait vers son numéro Mobile Money ; un **administrateur valide** avant l'envoi (`pending → approved → paid`, ou `rejected` avec remboursement du portefeuille).
+- **Retrait** : l'utilisateur demande un retrait vers son numéro Mobile Money ; un **administrateur valide** avant l'envoi (`pending → approved → paid`, ou `rejected` / `cancelled` avec remboursement du portefeuille). *Implémenté : le montant est débité à la demande, le virement Mobile Money est fait manuellement par l'administrateur qui saisit sa référence, un retrait payé est définitif, un administrateur ne traite pas ses propres retraits. Plafonds provisoires 1 000 à 500 000 FCFA, aucun frais : à valider (§8).*
 - Chaque mouvement d'argent crée une ligne **immuable** dans `wallet_transactions` (journal).
 - **Règle d'or** : toute opération sur l'argent s'exécute dans **une seule transaction SQL**, avec verrou (`lockForUpdate`) sur les lignes concernées, et un débit conditionnel (`balance >= montant`).
 
@@ -189,6 +189,7 @@ Ces règles doivent être vérifiées par des tests automatisés (PHPUnit sur Po
 | 7 | **Membre défaillant qui ne paie jamais** : délai avant remplacement ou exclusion ? | Délai fixé par l'admin |
 | 8 | **Versement du preneur** : au début ou à la fin de la période ? | À l'échéance, selon §3.4 |
 | 9 | **Période « 1 mois »** : mois calendaire ou 30 jours ? | Mois calendaire |
+| 11 | **Retraits** : plafonds, frais éventuels, virement manuel ou automatique via un prestataire de paiement sortant | 1 000 à 500 000 FCFA, sans frais, virement manuel |
 | 10 | **Cadre réglementaire** (BCEAO, agrément ou partenariat avec un établissement agréé) | À vérifier avant la mise en production |
 
 ## 9. Roadmap MVP

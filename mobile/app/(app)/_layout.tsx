@@ -12,6 +12,10 @@ export default function AppLayout() {
       <Stack.Screen name="cards/[id]" options={{ title: 'Ma carte' }} />
       <Stack.Screen name="bubbles/index" options={{ title: 'Bulles' }} />
       <Stack.Screen name="bubbles/[id]" options={{ title: 'Ma bulle' }} />
+      <Stack.Screen name="withdraw" options={{ title: 'Retirer de l\'argent' }} />
+      <Stack.Screen name="admin/index" options={{ title: 'Administration' }} />
+      <Stack.Screen name="admin/withdrawals" options={{ title: 'Retraits' }} />
+      <Stack.Screen name="admin/bubbles" options={{ title: 'Bulles (admin)' }} />
     </Stack>
   );
 }
