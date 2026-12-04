@@ -42,7 +42,7 @@ Vérifications : `npx tsc --noEmit` (typage), `npx expo export --platform androi
 
 **L'offre gratuite de Render s'endort** après un temps d'inactivité (premier appel lent, plus de planificateur). Passer à une offre payante avant la production.
 
-## API (Sprint 1)
+## API
 
 Toutes les routes sont sous `/api`. Le jeton s'envoie dans l'en-tête `Authorization: Bearer <token>`. Les montants sont des entiers en FCFA.
 
@@ -64,6 +64,17 @@ Toutes les routes sont sous `/api`. Le jeton s'envoie dans l'en-tête `Authoriza
 | GET | `/cards/{id}` | Détail d'une carte (cases cotisées) |
 | POST | `/cards/{id}/pay` | Cotise la prochaine case (`day_index`) : débite le portefeuille |
 | POST | `/cards/{id}/withdraw` | Retire la carte : verse tout sauf une cotisation (commission) et la clôture |
+| GET | `/bubbles` | Bulles ouvertes à tous + celles dont je fais partie |
+| GET | `/bubbles/{id}` | Détail : positions, ordre de passage, tours et ma cotisation (clôture les tours échus à la consultation) |
+| POST | `/bubbles/{id}/join` | Prend `positions` positions (2 maximum par membre par défaut), sans débit |
+| POST | `/bubbles/{id}/leave` | Quitte la bulle **avant le go** uniquement |
+| POST | `/bubbles/{id}/cycles/{n}/pay` | Cotise le tour *n* : débite cotisation + commission |
+| GET/POST | `/admin/bubbles` | Liste / crée une bulle (rôle `admin`) |
+| POST | `/admin/bubbles/{id}/start` | Go : bulle complète requise, crée les tours (`start_date` facultative) |
+| POST | `/admin/bubbles/{id}/cancel` | Annule une bulle non démarrée |
+| POST | `/admin/bubbles/{id}/cycles/{n}/close` | Clôture manuelle d'un tour ouvert (idempotente) |
+
+Les tours échus sont clôturés par `php artisan bubbles:close-due` (planifié toutes les 5 minutes) et aussi à la consultation d'une bulle. **Sur l'offre gratuite de Render le service s'endort : le planificateur ne tourne pas** ; il faut un service payant ou un cron externe qui appelle la commande.
 
 **Règle d'or de la recharge** : le portefeuille n'est crédité qu'après avoir relu l'état réel de la transaction chez le prestataire. Le corps d'un webhook sert seulement de déclencheur ; un envoi rejoué ou un montant différent ne crédite jamais deux fois ni à tort.
 
@@ -84,4 +95,5 @@ cd backend && php artisan tontine:test-credit 0707000001 60000
 - **Sprint 0 (fait)** : squelettes Laravel et Expo, Docker, `render.yaml`, CI.
 - **Sprint 1 (fait, à valider avec de vrais identifiants de test)** : inscription et connexion, portefeuille avec journal immuable, recharge FeexPay puis Paystack, écrans mobiles (connexion, inscription, solde, recharge). Non fait : vérification du numéro par OTP.
 - **Sprint 2 (fait)** : carte d'épargne individuelle (création, cotisation dans l'ordre, retrait avec commission d'une cotisation) et ses écrans mobiles (liste, création, grille de cases). Décisions de la cliente : la carte peut être arrêtée à tout moment (même commission d'une cotisation), cotisation minimum de 500 FCFA, pas de calendrier imposé mais un rattrapage des jours manqués en un seul paiement (`count` sur `/cards/{id}/pay`), pas de suppression de carte. Par défaut : 10 cartes actives maximum par utilisateur.
-- **Prochain sprint** : bulles collectives (voir `SPEC.md` §9).
+- **Sprint 3 (fait)** : bulles collectives. Backend : création par l'admin, adhésion par ordre d'arrivée, sortie avant le go, go, tours, cotisation (cotisation + 10 % de commission), versement à l'échéance de ce qui est réellement encaissé, cotisation tardive transmise, arriérés imputés sur la cagnotte du preneur, clôture idempotente, conservation de l'argent testée. Mobile : liste, détail avec ordre de passage, tours et bouton de paiement. **Pas de console admin mobile** (API seulement, Sprint 4). **Non fait, en attente de la cliente** : départ en cours de bulle, remplacement d'un membre.
+- **Prochain sprint** : retraits Mobile Money validés par l'admin, console admin, notifications push (voir `SPEC.md` §9).

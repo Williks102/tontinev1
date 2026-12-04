@@ -81,3 +81,57 @@ export interface CardWithdrawal extends CardWithBalance {
   commission: number;
   payout: number;
 }
+
+export type BubbleStatus = 'filling' | 'ready' | 'active' | 'completed' | 'cancelled';
+
+export interface BubbleMember {
+  slot_number: number;
+  full_name: string;
+  is_me: boolean;
+  has_received: boolean;
+}
+
+export interface BubbleCycle {
+  cycle_number: number;
+  beneficiary_name: string;
+  is_mine: boolean;
+  opens_at: string;
+  due_at: string;
+  status: 'pending' | 'paid' | 'paid_partial';
+  is_open: boolean;
+  collected: number;
+  paid_out: number;
+  /** Ce que je dois pour ce tour (cotisation + commission) ; null si je n'y participe pas. */
+  my_amount: number | null;
+  my_status: 'due' | 'paid' | 'paid_late' | null;
+  can_pay: boolean;
+}
+
+export interface Bubble {
+  id: string;
+  name: string;
+  status: BubbleStatus;
+  pot_amount: number;
+  max_positions: number;
+  filled_positions: number;
+  contribution_amount: number;
+  fee_amount: number;
+  per_position_amount: number;
+  period_unit: 'days' | 'month';
+  period_value: number;
+  max_positions_per_member: number;
+  start_date: string | null;
+  current_cycle: number;
+  my_positions: number;
+  my_slot_numbers: number[];
+  can_join: boolean;
+  max_join_positions: number;
+  can_leave: boolean;
+  members: BubbleMember[];
+  cycles: BubbleCycle[];
+}
+
+export interface BubbleWithBalance {
+  bubble: Bubble;
+  balance: number;
+}

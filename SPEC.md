@@ -90,6 +90,7 @@ La bulle ne démarre que si **elle est pleine ET que l'admin a donné son go**.
   - **Certains n'ont pas payé** : le preneur reçoit **ce qui a été collecté** (cotisations, hors commission). Le tour passe à `paid_partial` et le manque (`shortfall`) est enregistré. La plateforme **n'avance pas d'argent**.
 
 ### 3.5 Défaut de paiement
+*Implémenté : versement partiel, cotisation tardive transmise, imputation des arriérés sur la cagnotte du preneur (de la plus ancienne dette à la plus récente, uniquement si la dette entière est couverte, jamais de prélèvement partiel). Le manque d'un tour est calculé (`pot_amount − collected`), non stocké. Le remplacement d'un membre défaillant n'est pas implémenté (§8).*
 - La cotisation impayée devient un **arriéré** du membre.
 - Quand le membre paie son arriéré (en retard), sa cotisation est **transmise immédiatement au preneur de ce tour**, la commission revient à la plateforme, et le tour passe à `paid` quand le manque est comblé.
 - **Un membre avec un arriéré ne peut pas prendre son propre tour** : lorsque son tour est clôturé, la somme qu'il devait recevoir est d'abord imputée sur ses arriérés (et transmise aux preneurs concernés), le reste lui est versé.
@@ -97,8 +98,8 @@ La bulle ne démarre que si **elle est pleine ET que l'admin a donné son go**.
 
 ### 3.6 Départ d'un membre
 - **Un membre qui a déjà pris la cagnotte ne peut plus se désister.**
-- **Avant le go** : le membre quitte, ses positions sont libérées (les numéros d'arrivée suivants sont décalés) ; il est remboursé de ses versements **hors commission** (zéro si rien n'a été débité).
-- **Après le go** : remboursement et traitement des tours passés **à préciser** (§8).
+- **Avant le go** : le membre quitte, ses positions sont libérées (les numéros d'arrivée suivants sont décalés). Aucun argent n'est débité avant le go (les cotisations ne sont prélevées qu'à chaque tour), il n'y a donc rien à rembourser. *(Implémenté.)*
+- **Après le go** : **non implémenté**, en attente de la réponse de la cliente (§8). L'API refuse la sortie (409 `BUBBLE_STARTED`), de même que l'annulation d'une bulle démarrée.
 
 ### 3.7 Écrans (d'après la maquette Rocket)
 Tableau de bord (position, cycle courant, bénéficiaire, montant collecté), gestion de la bulle (membres, statistiques, annonces), paiement du tour, historique.
