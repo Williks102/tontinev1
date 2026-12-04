@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CreateBubbleRequest;
 use App\Http\Requests\StartBubbleRequest;
 use App\Models\Bubble;
+use App\Services\AuditLogger;
 use App\Services\BubbleService;
 use App\Services\CycleService;
 use Illuminate\Http\JsonResponse;
@@ -31,6 +32,8 @@ class AdminBubbleController extends Controller
             return $this->fail($e);
         }
 
+        AuditLogger::log($request->user(), 'bubble.create', 'bubble', $bubble->id, ['pot_amount' => $bubble->pot_amount, 'positions' => $bubble->max_positions]);
+
         return response()->json($this->summary($bubble, 0), 201);
     }
 
@@ -43,6 +46,8 @@ class AdminBubbleController extends Controller
             return $this->fail($e);
         }
 
+        AuditLogger::log($request->user(), 'bubble.start', 'bubble', $started->id);
+
         return response()->json($this->summary($started, $started->max_positions));
     }
 
@@ -54,6 +59,8 @@ class AdminBubbleController extends Controller
             return $this->fail($e);
         }
 
+        AuditLogger::log($request->user(), 'bubble.cancel', 'bubble', $cancelled->id);
+
         return response()->json($this->summary($cancelled, null));
     }
 
@@ -64,6 +71,8 @@ class AdminBubbleController extends Controller
         } catch (BubbleException $e) {
             return $this->fail($e);
         }
+
+        AuditLogger::log($request->user(), 'bubble.close_cycle', 'bubble', $bubble, ['cycle' => $cycle, 'closed' => $closed]);
 
         return response()->json(['closed' => $closed]);
     }

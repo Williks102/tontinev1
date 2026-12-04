@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\DB;
  */
 class CycleService
 {
-    public function __construct(private WalletService $wallet) {}
+    public function __construct(private WalletService $wallet, private PushNotifier $push) {}
 
     public function pay(User $user, string $bubbleId, int $cycleNumber): CycleContribution
     {
@@ -149,6 +149,7 @@ class CycleService
                 "Cagnotte bulle « {$bubble->name} », tour {$cycle->cycle_number}",
                 "bubble:{$cycle->id}:payout", ['bubble_id' => $bubble->id, 'cycle' => $cycle->cycle_number]);
             $cycle->paid_out = $payout;
+            $this->push->dispatchTo($cycle->beneficiary_user_id, "C'est votre tour !", number_format($payout, 0, ',', ' ')." FCFA ont été versés sur votre portefeuille (bulle « {$bubble->name} »).", ['bubble_id' => $bubble->id]);
             $this->settleArrears($bubble, $cycle, $payout);
         }
 

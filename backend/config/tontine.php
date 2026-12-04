@@ -40,6 +40,20 @@ return [
         'min_contribution' => 500,
     ],
 
+    /*
+    | Retraits vers Mobile Money. Plafonds par défaut à valider avec la cliente ; aucun frais de retrait prévu.
+    */
+    'withdrawal' => [
+        'min' => (int) env('WITHDRAWAL_MIN', 1000),
+        'max' => (int) env('WITHDRAWAL_MAX', 500000),
+        'max_pending' => (int) env('WITHDRAWAL_MAX_PENDING', 3),
+    ],
+
+    // Compte de service Firebase (JSON brut ou base64), uniquement par l'environnement. Absent : push désactivé.
+    'push' => [
+        'firebase_credentials' => env('FIREBASE_CREDENTIALS'),
+    ],
+
     // Domaine servant à fabriquer l'adresse e-mail exigée par Paystack quand l'utilisateur n'en a pas
     'placeholder_email_domain' => env('PLACEHOLDER_EMAIL_DOMAIN', 'users.tontinepro.invalid'),
 ];

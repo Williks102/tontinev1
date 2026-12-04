@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Clôture des tours de bulle échus. Sans danger si rejoué ; une consultation de la bulle clôture aussi à la demande.
 Schedule::command('bubbles:close-due')->everyFiveMinutes()->withoutOverlapping();
+
+// Rappels push, une fois par jour à 9 h (Africa/Abidjan)
+Schedule::command('reminders:send')->dailyAt('09:00');

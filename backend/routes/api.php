@@ -1,10 +1,15 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminBubbleController;
+use App\Http\Controllers\Admin\AdminStatsController;
+use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\AdminWithdrawalController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BubbleController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\DepositController;
+use App\Http\Controllers\DeviceController;
+use App\Http\Controllers\WithdrawalController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\WebhookController;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +43,15 @@ Route::middleware(['auth:sanctum', 'not.banned'])->group(function () {
     Route::post('cards/{card}/pay', [CardController::class, 'pay'])->whereUuid('card')->middleware('throttle:60,1,card-pay');
     Route::post('cards/{card}/withdraw', [CardController::class, 'withdraw'])->whereUuid('card')->middleware('throttle:10,1,card-withdraw');
 
+    // Retraits Mobile Money
+    Route::get('withdrawals', [WithdrawalController::class, 'index']);
+    Route::post('withdrawals', [WithdrawalController::class, 'store'])->middleware('throttle:10,1,withdrawal-create');
+    Route::post('withdrawals/{withdrawal}/cancel', [WithdrawalController::class, 'cancel'])->whereUuid('withdrawal')->middleware('throttle:20,1,withdrawal-cancel');
+
+    // Notifications push
+    Route::post('devices', [DeviceController::class, 'store'])->middleware('throttle:20,1,device-register');
+    Route::delete('devices', [DeviceController::class, 'destroy'])->middleware('throttle:20,1,device-remove');
+
     // Bulle collective
     Route::get('bubbles', [BubbleController::class, 'index']);
     Route::get('bubbles/{bubble}', [BubbleController::class, 'show'])->whereUuid('bubble');
@@ -47,6 +61,15 @@ Route::middleware(['auth:sanctum', 'not.banned'])->group(function () {
 
     // Administration (rôle admin requis en plus du jeton)
     Route::middleware('admin')->prefix('admin')->group(function () {
+        Route::get('stats', [AdminStatsController::class, 'show']);
+        Route::get('audit', [AdminStatsController::class, 'audit']);
+        Route::get('users', [AdminUserController::class, 'index']);
+        Route::post('users/{user}/ban', [AdminUserController::class, 'ban'])->whereUuid('user');
+        Route::post('users/{user}/unban', [AdminUserController::class, 'unban'])->whereUuid('user');
+        Route::get('withdrawals', [AdminWithdrawalController::class, 'index']);
+        Route::post('withdrawals/{withdrawal}/approve', [AdminWithdrawalController::class, 'approve'])->whereUuid('withdrawal');
+        Route::post('withdrawals/{withdrawal}/paid', [AdminWithdrawalController::class, 'paid'])->whereUuid('withdrawal');
+        Route::post('withdrawals/{withdrawal}/reject', [AdminWithdrawalController::class, 'reject'])->whereUuid('withdrawal');
         Route::get('bubbles', [AdminBubbleController::class, 'index']);
         Route::post('bubbles', [AdminBubbleController::class, 'store'])->middleware('throttle:30,1,admin-bubble-create');
         Route::post('bubbles/{bubble}/start', [AdminBubbleController::class, 'start'])->whereUuid('bubble');
