@@ -7,6 +7,7 @@ export interface User {
   balance: number;
   referral_code: string;
   identity_status: 'none' | 'pending' | 'verified' | 'rejected';
+  phone_verified: boolean;
 }
 
 export interface AuthResponse {
@@ -183,4 +184,45 @@ export interface AdminBubble {
   period_value: number;
   start_date: string | null;
   current_cycle: number;
+}
+
+export interface ReferralOverview {
+  code: string;
+  rules: { referrer_bonus: number; referee_bonus: number; min_first_deposit: number };
+  total_referred: number;
+  total_rewarded: number;
+  total_earned: number;
+  referrals: { name: string; status: 'pending' | 'rewarded' | 'skipped'; bonus: number; created_at: string }[];
+}
+
+export interface SupportMessage {
+  id: string;
+  from_admin: boolean;
+  content: string;
+  created_at: string;
+}
+
+export interface AdminSetting {
+  key: string;
+  label: string;
+  hint: string;
+  min: number;
+  max: number;
+  default: number;
+  value: number;
+}
+
+export interface AdminIdentityRequest {
+  id: string;
+  user: { id: string; full_name: string };
+  document_url: string | null;
+  selfie_url: string | null;
+  created_at: string;
+}
+
+export interface AdminSupportThread {
+  user_id: string;
+  full_name: string | null;
+  unread: number;
+  last_at: string;
 }

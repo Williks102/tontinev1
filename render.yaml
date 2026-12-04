@@ -34,6 +34,15 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false # 12 caractères minimum
+      # Photos d'identité (livraison privée) et notifications push : facultatifs, fonctionnalités désactivées sans eux
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: FIREBASE_CREDENTIALS
+        sync: false
       - key: SESSION_DRIVER
         value: file
       - key: CACHE_STORE

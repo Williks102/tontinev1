@@ -114,9 +114,9 @@ Tableau de bord (position, cycle courant, bénéficiaire, montant collecté), ge
 
 ## 5. Autres modules
 
-- **Authentification** : téléphone + mot de passe, jetons Laravel Sanctum. Vérification du numéro par SMS (OTP) : à confirmer §8.
-- **Parrainage** : code unique par utilisateur, lien d'invitation et QR code, historique des filleuls, calculateur de commissions. **Barème à trancher** (§8).
-- **Vérification d'identité** : photo de la pièce (CNI/passeport), selfie, vidéo courte ; validation par un administrateur. Stockage des fichiers sur Cloudinary.
+- **Authentification** : téléphone + mot de passe, jetons Laravel Sanctum. Vérification du numéro par SMS (OTP) : **mécanisme prêt** (code haché, 5 min, 5 essais, renvoi toutes les 60 s), mais **aucun prestataire SMS n'est branché** (interface `SmsGateway`) ; tant que `OTP_REQUIRED` est faux, rien n'est bloqué.
+- **Parrainage** : code unique par utilisateur, lien d'invitation et QR code, historique des filleuls, calculateur de commissions. **Le barème est défini par l'administrateur** (paramètres `referral.*`, écran « Barème de parrainage »), à 0 par défaut : tant qu'il n'a rien fixé, le parrainage ne verse rien. Le bonus n'est versé qu'après la **première vraie recharge** du filleul (montant minimum réglable), une seule fois par filleul, avec un plafond de parrainages récompensés par parrain. Un changement de barème ne s'applique pas aux parrainages déjà clos. *Attention : le bonus est un crédit financé par la plateforme, sans paiement correspondant : à valider (§8 point 12).*
+- **Vérification d'identité** : photo de la pièce (CNI/passeport), selfie, vidéo courte ; validation par un administrateur. Stockage des fichiers sur Cloudinary en livraison privée, **supprimés dès la décision**. *Implémenté : pièce + selfie ; la vidéo courte n'est pas implémentée.*
 - **Notifications push** (Firebase) : invitation à rattraper les jours manqués (carte), échéance proche, paiement reçu, tour reçu, retard, retrait validé.
 - **Support** : messagerie entre l'utilisateur et l'administration.
 - **Module « Fête » saisonnier** (cadeaux, colis) : **hors MVP**, à spécifier plus tard.
@@ -189,6 +189,8 @@ Ces règles doivent être vérifiées par des tests automatisés (PHPUnit sur Po
 | 7 | **Membre défaillant qui ne paie jamais** : délai avant remplacement ou exclusion ? | Délai fixé par l'admin |
 | 8 | **Versement du preneur** : au début ou à la fin de la période ? | À l'échéance, selon §3.4 |
 | 9 | **Période « 1 mois »** : mois calendaire ou 30 jours ? | Mois calendaire |
+| 12 | **Bonus de parrainage** : crédit financé par la plateforme ; barème, plafond, retrait possible du bonus ? | Barème à 0 (inactif) tant que l'admin n'a rien fixé ; plafond 20 par parrain |
+| 13 | **Exiger l'OTP et/ou l'identité vérifiée** avant recharge ou retrait ; conservation des pièces d'identité | Non exigés par défaut (`OTP_REQUIRED`, `IDENTITY_REQUIRED_FOR_WITHDRAWAL`) ; photos supprimées après décision |
 | 11 | **Retraits** : plafonds, frais éventuels, virement manuel ou automatique via un prestataire de paiement sortant | 1 000 à 500 000 FCFA, sans frais, virement manuel |
 | 10 | **Cadre réglementaire** (BCEAO, agrément ou partenariat avec un établissement agréé) | À vérifier avant la mise en production |
 

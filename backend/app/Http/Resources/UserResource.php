@@ -21,6 +21,7 @@ class UserResource extends JsonResource
             'balance' => $this->balance,
             'referral_code' => $this->referral_code,
             'identity_status' => $this->identity_status,
+            'phone_verified' => $this->phone_verified_at !== null,
         ];
     }
 }

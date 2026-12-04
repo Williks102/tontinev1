@@ -49,6 +49,15 @@ export default function AdminHome() {
       </View>
       <Button title={`Retraits${todo > 0 ? ` (${todo})` : ''}`} onPress={() => router.push('/admin/withdrawals')} />
       <View className="mt-3">
+        <Button title="Identités à vérifier" variant="outline" onPress={() => router.push('/admin/identity')} />
+      </View>
+      <View className="mt-3">
+        <Button title="Support" variant="outline" onPress={() => router.push('/admin/support')} />
+      </View>
+      <View className="mt-3">
+        <Button title="Barème de parrainage" variant="outline" onPress={() => router.push('/admin/settings')} />
+      </View>
+      <View className="mt-3">
         <Button title="Bulles" variant="outline" onPress={() => router.push('/admin/bubbles')} />
       </View>
     </ScrollView>

@@ -46,6 +46,22 @@ export default function Home() {
       <View className="mt-3">
         <Button title="Retirer de l'argent" variant="outline" onPress={() => router.push('/withdraw')} />
       </View>
+      <View className="mt-3">
+        <Button title="Parrainage" variant="outline" onPress={() => router.push('/referral')} />
+      </View>
+      {user?.identity_status !== 'verified' ? (
+        <View className="mt-3">
+          <Button title={user?.identity_status === 'pending' ? 'Identité : en cours d\'examen' : 'Vérifier mon identité'} variant="outline" onPress={() => router.push('/identity')} />
+        </View>
+      ) : null}
+      {user && !user.phone_verified ? (
+        <View className="mt-3">
+          <Button title="Vérifier mon numéro" variant="outline" onPress={() => router.push('/verify-phone')} />
+        </View>
+      ) : null}
+      <View className="mt-3">
+        <Button title="Support" variant="outline" onPress={() => router.push('/support')} />
+      </View>
       {user?.role === 'admin' ? (
         <View className="mt-3">
           <Button title="Administration" variant="outline" onPress={() => router.push('/admin')} />
