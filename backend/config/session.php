@@ -18,7 +18,8 @@ return [
     |
     */
 
-    'driver' => env('SESSION_DRIVER', 'database'),
+    // L'API est sans session (jetons Sanctum) : aucun stockage par défaut. Pas de table `sessions`, donc rien à créer en base.
+    'driver' => env('SESSION_DRIVER', 'array'),
 
     /*
     |--------------------------------------------------------------------------
