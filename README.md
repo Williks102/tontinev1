@@ -33,6 +33,10 @@ npx expo start           # QR code pour Expo Go, ou « a » pour un émulateur A
 
 Vérifications : `npx tsc --noEmit` (typage), `npx expo export --platform android` (build).
 
+## Compiler l'APK
+
+Voir [docs/build-apk-cloud.md](docs/build-apk-cloud.md) (build Gradle sans compte Expo, y compris dans un conteneur cloud).
+
 ## Déploiement sur Render
 
 1. Render, New, Blueprint, choisir ce dépôt : `render.yaml` crée l'API.
