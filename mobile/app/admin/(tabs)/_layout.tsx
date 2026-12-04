@@ -25,13 +25,13 @@ export default function AdminTabs() {
         tabBarActiveTintColor: colors.brand,
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
-        tabBarStyle: { backgroundColor: '#fff', borderTopColor: colors.line, minHeight: 64, paddingTop: 6 },
+        tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.line, minHeight: 64, paddingTop: 6 },
       }}
     >
       <Tabs.Screen name="index" options={{ ...tab('Tableau de bord', 'speedometer', 'speedometer-outline'), title: 'Tableau de bord', tabBarLabel: 'Bord' }} />
       <Tabs.Screen name="withdrawals" options={{ ...tab('Retraits', 'arrow-up-circle', 'arrow-up-circle-outline') }} />
       <Tabs.Screen name="deposits" options={{ ...tab('Recharges', 'arrow-down-circle', 'arrow-down-circle-outline') }} />
-      <Tabs.Screen name="bubbles" options={{ ...tab('Bulles', 'people', 'people-outline') }} />
+      <Tabs.Screen name="epargnes" options={{ ...tab('Épargnes', 'wallet', 'wallet-outline'), title: 'Épargnes' }} />
       <Tabs.Screen name="more" options={{ ...tab('Plus', 'ellipsis-horizontal-circle', 'ellipsis-horizontal-circle-outline') }} />
     </Tabs>
   );

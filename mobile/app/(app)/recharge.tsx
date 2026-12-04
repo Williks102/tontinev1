@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Surface';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { TextField } from '@/components/ui/TextField';
 import { useAuth } from '@/hooks/useAuth';
@@ -179,9 +180,7 @@ export default function Recharge() {
       <Text className="mb-2 text-sm font-medium text-ink">Montant</Text>
       <View className="mb-3 flex-row flex-wrap gap-2">
         {QUICK_AMOUNTS.filter((a) => a >= min && a <= max).map((a) => (
-          <Pressable key={a} onPress={() => setAmount(String(a))} className={`rounded-full border px-4 py-2 ${amount === String(a) ? 'border-brand bg-brand-soft' : 'border-line bg-white'}`}>
-            <Text className={amount === String(a) ? 'font-semibold text-brand' : 'text-ink'}>{formatFcfa(a)}</Text>
-          </Pressable>
+          <Chip key={a} label={formatFcfa(a)} selected={amount === String(a)} onPress={() => setAmount(String(a))} />
         ))}
       </View>
       <TextField
@@ -198,9 +197,7 @@ export default function Recharge() {
           <Text className="mb-2 text-sm font-medium text-ink">Réseau</Text>
           <View className="mb-1 flex-row flex-wrap gap-2">
             {networks.map((n) => (
-              <Pressable key={n.code} onPress={() => setNetwork(n.code)} className={`rounded-full border px-4 py-2 ${network === n.code ? 'border-brand bg-brand-soft' : 'border-line bg-white'}`}>
-                <Text className={network === n.code ? 'font-semibold text-brand' : 'text-ink'}>{n.label}</Text>
-              </Pressable>
+              <Chip key={n.code} label={n.label} selected={network === n.code} onPress={() => setNetwork(n.code)} />
             ))}
           </View>
           {fieldError('network') ? <Text className="mb-2 text-sm text-danger">{fieldError('network')}</Text> : null}

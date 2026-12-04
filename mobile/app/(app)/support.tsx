@@ -44,7 +44,7 @@ export default function Support() {
         )}
       </ScrollView>
       <View className="border-t border-line bg-white p-3">
-        <TextInput value={text} onChangeText={setText} multiline maxLength={1000} placeholder="Votre message" placeholderTextColor="#94a3b8" className="mb-2 max-h-28 rounded-xl border border-line px-4 py-2 text-base text-ink" />
+        <TextInput value={text} onChangeText={setText} multiline maxLength={1000} placeholder="Votre message" placeholderTextColor={colors.muted} className="mb-2 max-h-28 rounded-xl border border-line px-4 py-2 text-base text-ink" />
         <Button title="Envoyer" onPress={() => send.mutate()} loading={send.isPending} disabled={!text.trim()} />
       </View>
     </KeyboardAvoidingView>

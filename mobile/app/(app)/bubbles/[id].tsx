@@ -123,11 +123,11 @@ export default function BubbleDetail() {
                 <View className="mb-3 flex-row items-center justify-between">
                   <Text className="text-ink">Nombre de positions</Text>
                   <View className="flex-row items-center">
-                    <Pressable onPress={() => setPositions(Math.max(1, chosen - 1))} className="h-10 w-10 items-center justify-center rounded-full border border-brand">
+                    <Pressable onPress={() => setPositions(Math.max(1, chosen - 1))} className="h-11 w-11 items-center justify-center rounded-full border border-brand">
                       <Text className="text-xl text-brand">−</Text>
                     </Pressable>
                     <Text className="mx-4 text-lg font-semibold text-ink">{chosen}</Text>
-                    <Pressable onPress={() => setPositions(Math.min(maxJoin, chosen + 1))} className="h-10 w-10 items-center justify-center rounded-full border border-brand">
+                    <Pressable onPress={() => setPositions(Math.min(maxJoin, chosen + 1))} className="h-11 w-11 items-center justify-center rounded-full border border-brand">
                       <Text className="text-xl text-brand">+</Text>
                     </Pressable>
                   </View>

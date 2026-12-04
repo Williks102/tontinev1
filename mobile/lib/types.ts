@@ -73,6 +73,10 @@ export interface Card {
   completed_at: string | null;
 }
 
+export interface AdminCard extends Card {
+  user: { id: string | null; full_name: string | null };
+}
+
 export interface CardWithBalance {
   card: Card;
   balance: number;

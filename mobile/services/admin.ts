@@ -1,5 +1,5 @@
 import { api } from './api';
-import type { AdminBubble, AdminDeposit, AdminStats, AdminUser, AuditEntry, Withdrawal } from '@/lib/types';
+import type { AdminBubble, AdminCard, AdminDeposit, AdminStats, AdminUser, AuditEntry, Withdrawal } from '@/lib/types';
 
 export const fetchAdminStats = () => api<AdminStats>('/admin/stats');
 
@@ -31,3 +31,11 @@ export const fetchAdminDeposits = async (status?: string): Promise<AdminDeposit[
 export const fetchAdminUsers = (q: string) => api<AdminUser[]>(`/admin/users?q=${encodeURIComponent(q)}`);
 export const setUserBanned = (id: string, banned: boolean) => api<AdminUser>(`/admin/users/${id}/${banned ? 'ban' : 'unban'}`, { method: 'POST' });
 export const fetchAdminAudit = () => api<AuditEntry[]>('/admin/audit');
+
+export const fetchAdminCards = (params: { status?: string; q?: string }) => {
+  const parts: string[] = [];
+  if (params.status) parts.push(`status=${encodeURIComponent(params.status)}`);
+  if (params.q) parts.push(`q=${encodeURIComponent(params.q)}`);
+  return api<{ data: AdminCard[]; counts: { active: number; completed: number } }>(`/admin/cards${parts.length > 0 ? `?${parts.join('&')}` : ''}`);
+};
+export const fetchAdminCard = (id: string) => api<AdminCard>(`/admin/cards/${id}`);

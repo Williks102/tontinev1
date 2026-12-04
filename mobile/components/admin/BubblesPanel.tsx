@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Surface';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { TextField } from '@/components/ui/TextField';
 import { periodLabel, statusLabel } from '@/lib/bubble';
@@ -11,7 +12,7 @@ import { colors } from '@/lib/theme';
 import { ApiError } from '@/services/api';
 import { cancelAdminBubble, createAdminBubble, fetchAdminBubbles, startAdminBubble } from '@/services/admin';
 
-export default function AdminBubbles() {
+export function BubblesPanel() {
   const queryClient = useQueryClient();
   const list = useQuery({ queryKey: ['admin', 'bubbles'], queryFn: fetchAdminBubbles });
   const [name, setName] = useState('');
@@ -75,11 +76,9 @@ export default function AdminBubbles() {
       <TextField label="Nom" value={name} onChangeText={setName} autoCapitalize="sentences" error={fieldError('name')} />
       <TextField label="Cagnotte à chaque tour (FCFA)" keyboardType="number-pad" value={pot} onChangeText={setPot} error={fieldError('pot_amount')} />
       <TextField label="Nombre de positions" keyboardType="number-pad" value={positions} onChangeText={setPositions} error={fieldError('max_positions')} />
-      <View className="mb-2 flex-row">
+      <View className="mb-2 flex-row gap-2">
         {(['month', 'days'] as const).map((u) => (
-          <Pressable key={u} onPress={() => setUnit(u)} className={`mr-2 rounded-full border px-4 py-2 ${unit === u ? 'border-brand bg-brand' : 'border-line bg-white'}`}>
-            <Text className={unit === u ? 'text-white' : 'text-ink'}>{u === 'month' ? 'Mois' : 'Jours'}</Text>
-          </Pressable>
+          <Chip key={u} label={u === 'month' ? 'Mois' : 'Jours'} selected={unit === u} onPress={() => setUnit(u)} />
         ))}
       </View>
       <TextField label={unit === 'month' ? 'Tous les … mois' : 'Tous les … jours'} keyboardType="number-pad" value={value} onChangeText={setValue} error={fieldError('period_value')} />

@@ -4,6 +4,7 @@ import { ActivityIndicator, Alert, RefreshControl, ScrollView, Text, TextInput, 
 
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { Pill } from '@/components/ui/Surface';
 import { formatFcfa } from '@/lib/format';
 import { networkLabel } from '@/lib/network';
 import { colors } from '@/lib/theme';
@@ -39,7 +40,7 @@ function Row({ w, onChanged }: { w: Withdrawal; onChanged: () => Promise<void> }
     <View className="mb-3 rounded-2xl bg-white p-4">
       <View className="flex-row items-center justify-between">
         <Text className="text-base font-semibold text-ink">{formatFcfa(w.amount)}</Text>
-        <Text className="text-sm text-muted">{w.status === 'pending' ? 'À valider' : w.status === 'approved' ? 'À envoyer' : w.status === 'paid' ? 'Envoyé' : w.status === 'rejected' ? 'Refusé' : 'Annulé'}</Text>
+        <Pill tone={w.status === 'paid' ? 'success' : w.status === 'rejected' ? 'danger' : w.status === 'cancelled' ? 'muted' : 'gold'}>{w.status === 'pending' ? 'À valider' : w.status === 'approved' ? 'À envoyer' : w.status === 'paid' ? 'Envoyé' : w.status === 'rejected' ? 'Refusé' : 'Annulé'}</Pill>
       </View>
       <Text className="mt-1 text-ink">{w.user?.full_name}</Text>
       <Text className="text-sm text-muted">

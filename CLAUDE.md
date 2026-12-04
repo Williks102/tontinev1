@@ -106,3 +106,22 @@ Ces règles protègent les fonds des utilisateurs. Aucune exception sans accord 
 - Avant de coder une règle métier, relire la section correspondante de `SPEC.md`. Si une règle manque ou est ambiguë (voir `SPEC.md` §8), **poser la question plutôt que d'inventer**.
 - Ne jamais pousser directement sur `main` pour une modification de logique d'argent : passer par une branche et une revue.
 - Les points encore ouverts de `SPEC.md` §8 ne doivent pas être présentés comme décidés dans le code ni dans l'interface.
+
+---
+
+## 10. Interface et charte visuelle
+Objectif : une interface **belle, moderne et utilisable au téléphone**. Règles reprises du projet Fiberoperate et adaptées à l'application mobile ; la maquette validée est dans l'artefact « Tontine Pro — Proposition UX/UI mobile ».
+
+1. **Jetons de couleur uniquement.** Les couleurs vivent dans `mobile/global.css` (`@theme`) et `mobile/lib/theme.ts` (mêmes valeurs, pour les props qui n'acceptent pas de classes) : `brand` (violet `#5B2FC2`), `brand-dark`, `brand-soft`, `gold` (or `#F2B134`, action principale), `gold-soft`, `gold-ink`, `ink`, `muted`, `line`, `surface`, `success`, `danger` (+ variantes `-soft`). Aucune couleur en dur dans un écran ; changer de charte = changer ces valeurs.
+2. **Mobile d'abord** : tout se dessine à 360 px de large. Zones tactiles de **44 px au moins** (boutons, puces, onglets, icônes cliquables). Contraste **AA** (4,5:1 pour le texte). Pas de défilement horizontal de la page.
+3. **Jamais l'information par la couleur seule** : une pastille d'état (`Pill`, tons `brand`, `gold`, `muted`, `success`, `danger`) porte toujours du texte ; la couleur et le point ne font que renforcer. Un retrait refusé ou une recharge échouée ne se distingue pas que par la teinte.
+4. **Un seul bouton doré par écran** : c'est l'action principale (`Button` variante `primary`). Les actions secondaires ont un contour violet (`outline`).
+5. **Formulaires** : libellé toujours visible au-dessus du champ (`TextField`), erreur sous le champ, choix courts en puces (`Chip`), bouton principal dans la barre d'action collée en bas (`ActionBar`) pour que l'utilisateur ne le cherche pas sous le clavier.
+6. **Chaque liste a ses trois états** : chargement, vide (avec une phrase qui dit quoi faire) et erreur (avec « Réessayer », `ErrorState`).
+7. **Navigation** : barre du bas de 4 à 5 entrées au plus, le reste dans « Plus ». Client : Accueil, Cartes, Bulles, Portefeuille. Administrateur : Tableau de bord, Retraits, Recharges, Épargnes (cartes et bulles), Plus ; un compte `admin` ne voit **jamais** l'application cliente (et inversement), mais le contrôle d'accès reste fait côté serveur.
+8. **Thème clair uniquement** en V1 (`userInterfaceStyle: light`). Animations de 200 ms au plus ; aucune animation indispensable à la compréhension, et respecter la réduction des animations du système.
+9. **Montants** : toujours en FCFA entiers, séparateur d'espace (`formatFcfa`), jamais de décimales ; les textes d'interface sont en français.
+10. **Éléments cliquables** : une tuile de chiffre (tableau de bord) ouvre le détail correspondant et le dit à l'accessibilité (`accessibilityRole="button"`, libellé complet) ; un chevron signale qu'elle est interactive.
+11. **Méthode** : relire ces règles avant d'ajouter un écran ; vérifier sur téléphone à 360 px ; une PR par étape de refonte, avec la liste de ce qui n'a pas pu être vérifié.
+
+**Écarts connus à combler** (ne pas les présenter comme faits) : police Inter non embarquée (l'application utilise la police du système) ; les écrans d'identité, de support et de parrainage n'ont que les nouvelles couleurs, sans refonte.
