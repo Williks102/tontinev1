@@ -31,7 +31,7 @@ export default function Register() {
   return (
     <KeyboardAvoidingView className="flex-1 bg-surface" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerClassName="flex-grow justify-center px-6 py-10" keyboardShouldPersistTaps="handled">
-        <Text className="text-3xl font-bold text-brand">Créer un compte</Text>
+        <Text className="text-3xl font-extrabold text-brand-dark">Créer un compte</Text>
         <Text className="mb-8 mt-1 text-muted">Rejoignez Tontine Pro</Text>
 
         <TextField label="Nom complet" value={form.full_name} onChangeText={set('full_name')} autoCapitalize="words" error={fieldError('full_name')} />

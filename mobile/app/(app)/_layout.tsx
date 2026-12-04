@@ -4,13 +4,11 @@ import { colors } from '@/lib/theme';
 
 export default function AppLayout() {
   return (
-    <Stack screenOptions={{ headerTintColor: colors.brand, headerTitleStyle: { color: colors.ink } }}>
-      <Stack.Screen name="index" options={{ headerShown: false }} />
+    <Stack screenOptions={{ headerTintColor: colors.brand, headerTitleStyle: { color: colors.ink, fontWeight: '800' }, headerShadowVisible: false, headerStyle: { backgroundColor: colors.surface }, contentStyle: { backgroundColor: colors.surface } }}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="recharge" options={{ title: 'Recharger mon portefeuille' }} />
-      <Stack.Screen name="cards/index" options={{ title: 'Mes cartes' }} />
       <Stack.Screen name="cards/new" options={{ title: 'Nouvelle carte' }} />
       <Stack.Screen name="cards/[id]" options={{ title: 'Ma carte' }} />
-      <Stack.Screen name="bubbles/index" options={{ title: 'Bulles' }} />
       <Stack.Screen name="bubbles/[id]" options={{ title: 'Ma bulle' }} />
       <Stack.Screen name="withdraw" options={{ title: 'Retirer de l\'argent' }} />
       <Stack.Screen name="admin/index" options={{ title: 'Administration' }} />

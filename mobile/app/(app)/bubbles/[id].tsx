@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'rea
 
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { Pill } from '@/components/ui/Surface';
 import { useAuth } from '@/hooks/useAuth';
 import { formatDate, periodLabel, statusLabel } from '@/lib/bubble';
 import { formatFcfa } from '@/lib/format';
@@ -85,13 +86,13 @@ export default function BubbleDetail() {
   return (
     <ScrollView className="flex-1 bg-surface" contentContainerClassName="p-5 pb-10">
       <View className="flex-row items-center justify-between">
-        <Text className="mr-2 flex-1 text-2xl font-bold text-ink">{b.name}</Text>
-        <Text className="rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">{statusLabel[b.status]}</Text>
+        <Text className="mr-2 flex-1 text-2xl font-extrabold text-ink">{b.name}</Text>
+        <Pill tone={b.status === 'active' ? 'gold' : 'brand'}>{statusLabel[b.status]}</Pill>
       </View>
 
-      <View className="mb-5 mt-4 rounded-2xl bg-brand p-5">
+      <View className="mb-5 mt-4 rounded-[24px] bg-brand-dark p-5">
         <Text className="text-sm text-white/80">Cagnotte à chaque tour</Text>
-        <Text className="mt-1 text-3xl font-bold text-white">{formatFcfa(b.pot_amount)}</Text>
+        <Text className="mt-1 text-3xl font-extrabold text-white">{formatFcfa(b.pot_amount)}</Text>
         <Text className="mt-3 text-white">
           Vous cotisez {formatFcfa(b.per_position_amount)} {periodLabel(b)} par position
         </Text>
@@ -149,12 +150,22 @@ export default function BubbleDetail() {
 
       {b.members.length > 0 ? (
         <>
-          <Text className="mb-2 text-lg font-semibold text-ink">Ordre de passage</Text>
+          <Text className="mb-2 text-lg font-extrabold text-ink">Ordre de passage</Text>
           {b.members.map((m) => (
-            <View key={m.slot_number} className="mb-2 flex-row items-center rounded-xl bg-white p-3">
-              <Text className="w-8 font-semibold text-brand">{m.slot_number}</Text>
-              <Text className="flex-1 text-ink">{m.is_me ? `${m.full_name} (vous)` : m.full_name}</Text>
-              {m.has_received ? <Text className="text-xs text-muted">a reçu</Text> : null}
+            <View
+              key={m.slot_number}
+              className={`mb-2 min-h-[52px] flex-row items-center rounded-2xl bg-white px-3 py-2 ${m.is_me ? 'border-2 border-brand' : 'border border-line'}`}
+            >
+              <View className={`h-7 w-7 items-center justify-center rounded-full ${m.has_received ? 'bg-brand' : 'bg-surface'}`}>
+                <Text className={`text-xs font-extrabold ${m.has_received ? 'text-white' : 'text-muted'}`}>{m.slot_number}</Text>
+              </View>
+              <Text className="ml-3 flex-1 text-base font-semibold text-ink">{m.full_name}</Text>
+              {m.is_me ? (
+                <View className="mr-2 rounded-full bg-brand px-2 py-0.5">
+                  <Text className="text-[11px] font-extrabold text-white">Vous</Text>
+                </View>
+              ) : null}
+              {m.has_received ? <Pill>Reçu</Pill> : null}
             </View>
           ))}
         </>
@@ -162,9 +173,9 @@ export default function BubbleDetail() {
 
       {started && b.cycles.length > 0 ? (
         <>
-          <Text className="mb-2 mt-6 text-lg font-semibold text-ink">Tours</Text>
+          <Text className="mb-2 mt-6 text-lg font-extrabold text-ink">Tours</Text>
           {b.cycles.map((c) => (
-            <View key={c.cycle_number} className={`mb-3 rounded-2xl bg-white p-4 ${c.is_mine ? 'border border-brand' : ''}`}>
+            <View key={c.cycle_number} className={`mb-3 rounded-2xl bg-white p-4 ${c.is_mine ? 'border-2 border-brand' : 'border border-line'}`}>
               <View className="flex-row items-center justify-between">
                 <Text className="text-base font-semibold text-ink">Tour {c.cycle_number}</Text>
                 <Text className="text-xs text-muted">
