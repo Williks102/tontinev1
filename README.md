@@ -42,6 +42,31 @@ Vérifications : `npx tsc --noEmit` (typage), `npx expo export --platform androi
 
 **L'offre gratuite de Render s'endort** après un temps d'inactivité (premier appel lent, plus de planificateur). Passer à une offre payante avant la production.
 
+## API (Sprint 1)
+
+Toutes les routes sont sous `/api`. Le jeton s'envoie dans l'en-tête `Authorization: Bearer <token>`. Les montants sont des entiers en FCFA.
+
+| Méthode | Route | Description |
+|---|---|---|
+| POST | `/auth/register` | Inscription (`full_name`, `phone`, `password`, `email?`, `referral_code?`) → `user` + `token` |
+| POST | `/auth/login` | Connexion (`phone`, `password`) → `user` + `token` |
+| GET | `/auth/me` | Utilisateur courant |
+| POST | `/auth/logout` | Révoque le jeton courant |
+| GET | `/wallet` | Solde et dernières opérations (paginées) |
+| GET | `/wallet/methods` | Moyens de recharge disponibles, réseaux Mobile Money, bornes |
+| POST | `/wallet/deposits` | Lance une recharge (`amount`, `provider`, `network?`, `phone?`) |
+| GET | `/wallet/deposits/{id}` | Suivi d'une recharge (relit l'état chez le prestataire tant qu'elle est en attente) |
+| POST | `/webhooks/feexpay` | Webhook FeexPay (signature HMAC-SHA256 vérifiée) |
+| POST | `/webhooks/paystack` | Webhook Paystack (signature HMAC-SHA512 vérifiée) |
+
+**Règle d'or de la recharge** : le portefeuille n'est crédité qu'après avoir relu l'état réel de la transaction chez le prestataire. Le corps d'un webhook sert seulement de déclencheur ; un envoi rejoué ou un montant différent ne crédite jamais deux fois ni à tort.
+
+## Configurer les paiements
+
+Dans Render (ou `backend/.env` en local) : `FEEXPAY_API_KEY`, `FEEXPAY_SHOP_ID`, `FEEXPAY_WEBHOOK_SECRET` pour FeexPay ; `PAYSTACK_SECRET_KEY` pour Paystack. Dans le tableau de bord de chaque prestataire, l'URL du webhook est `https://<votre-service>.onrender.com/api/webhooks/feexpay` (ou `/paystack`). `ADMIN_PHONE` et `ADMIN_PASSWORD` (12 caractères minimum) créent le compte administrateur au démarrage.
+
 ## État d'avancement
 
-Sprint 0 (fondations) : squelette Laravel (Sanctum, UUID, table `users` avec solde protégé par contrainte), squelette Expo, Docker, `render.yaml`, CI. Prochain sprint : authentification et portefeuille (voir `SPEC.md` §9).
+- **Sprint 0 (fait)** : squelettes Laravel et Expo, Docker, `render.yaml`, CI.
+- **Sprint 1 (fait, à valider avec de vrais identifiants de test)** : inscription et connexion, portefeuille avec journal immuable, recharge FeexPay puis Paystack, écrans mobiles (connexion, inscription, solde, recharge). Non fait : vérification du numéro par OTP.
+- **Prochain sprint** : carte individuelle (voir `SPEC.md` §9).

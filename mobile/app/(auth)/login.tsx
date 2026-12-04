@@ -1,0 +1,50 @@
+import { Link } from 'expo-router';
+import { useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+
+import { Button } from '@/components/ui/Button';
+import { TextField } from '@/components/ui/TextField';
+import { useAuth } from '@/hooks/useAuth';
+import { ApiError } from '@/services/api';
+
+export default function Login() {
+  const { signIn } = useAuth();
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const submit = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      await signIn(phone, password);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Une erreur est survenue.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <KeyboardAvoidingView className="flex-1 bg-surface" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerClassName="flex-grow justify-center px-6" keyboardShouldPersistTaps="handled">
+        <Text className="text-3xl font-bold text-brand">Tontine Pro</Text>
+        <Text className="mb-8 mt-1 text-muted">Connectez-vous à votre compte</Text>
+
+        <TextField label="Téléphone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="07 07 00 00 00" />
+        <TextField label="Mot de passe" value={password} onChangeText={setPassword} secureTextEntry />
+
+        {error ? <Text className="mb-4 text-danger">{error}</Text> : null}
+        <Button title="Se connecter" onPress={submit} loading={loading} disabled={!phone || !password} />
+
+        <View className="mt-6 flex-row justify-center">
+          <Text className="text-muted">Pas encore de compte ? </Text>
+          <Link href="/register" className="font-semibold text-brand">
+            Créer un compte
+          </Link>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
