@@ -145,7 +145,6 @@ export default function Home() {
       ) : null}
       {user && !user.phone_verified ? <NavRow icon="call-outline" title="Vérifier mon numéro" onPress={() => router.push('/verify-phone')} /> : null}
       <NavRow icon="chatbubbles-outline" title="Support" onPress={() => router.push('/support')} />
-      {user?.role === 'admin' ? <NavRow icon="construct-outline" title="Administration" onPress={() => router.push('/admin')} /> : null}
 
       <View className="mt-4">
         <Button title="Se déconnecter" variant="outline" onPress={() => void signOut()} />

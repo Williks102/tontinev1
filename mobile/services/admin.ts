@@ -1,5 +1,5 @@
 import { api } from './api';
-import type { AdminBubble, AdminStats, Withdrawal } from '@/lib/types';
+import type { AdminBubble, AdminDeposit, AdminStats, AdminUser, AuditEntry, Withdrawal } from '@/lib/types';
 
 export const fetchAdminStats = () => api<AdminStats>('/admin/stats');
 
@@ -24,3 +24,10 @@ export interface CreateBubbleInput {
 export const createAdminBubble = (input: CreateBubbleInput) => api<AdminBubble>('/admin/bubbles', { method: 'POST', body: input });
 export const startAdminBubble = (id: string) => api<AdminBubble>(`/admin/bubbles/${id}/start`, { method: 'POST' });
 export const cancelAdminBubble = (id: string) => api<AdminBubble>(`/admin/bubbles/${id}/cancel`, { method: 'POST' });
+
+export const fetchAdminDeposits = async (status?: string): Promise<AdminDeposit[]> =>
+  (await api<{ data: AdminDeposit[] }>(`/admin/deposits${status ? `?status=${status}` : ''}`)).data;
+
+export const fetchAdminUsers = (q: string) => api<AdminUser[]>(`/admin/users?q=${encodeURIComponent(q)}`);
+export const setUserBanned = (id: string, banned: boolean) => api<AdminUser>(`/admin/users/${id}/${banned ? 'ban' : 'unban'}`, { method: 'POST' });
+export const fetchAdminAudit = () => api<AuditEntry[]>('/admin/audit');
