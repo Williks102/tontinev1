@@ -57,6 +57,10 @@ export interface Card {
   paid_total: number;
   /** Indice (à partir de 0) de la prochaine case à cotiser ; null si complète ou clôturée. */
   next_day_index: number | null;
+  /** Jours manqués depuis la création (le jour 1 est dû le jour de la création). */
+  days_behind: number;
+  /** Somme pour cotiser tous les jours manqués en un seul paiement. */
+  catch_up_amount: number;
   can_withdraw: boolean;
   /** Commission retenue (ou à retenir) : une cotisation. */
   commission: number | null;

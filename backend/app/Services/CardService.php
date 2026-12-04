@@ -50,9 +50,9 @@ class CardService
      * Coche la case $dayIndex, qui doit être la prochaine. Le client envoie l'indice qu'il croit être le suivant :
      * un double appui ou une requête rejouée ne coche ni ne débite deux fois.
      */
-    public function pay(User $user, string $cardId, int $dayIndex): SavingsCard
+    public function pay(User $user, string $cardId, int $dayIndex, int $count = 1): SavingsCard
     {
-        return DB::transaction(function () use ($user, $cardId, $dayIndex) {
+        return DB::transaction(function () use ($user, $cardId, $dayIndex, $count) {
             $card = $this->lockOwnedCard($user, $cardId);
 
             if ($card->status !== SavingsCard::ACTIVE) {
@@ -66,22 +66,32 @@ class CardService
             if ($dayIndex !== $paid) {
                 throw new CardException('Cette case ne peut pas être cotisée maintenant. Prochaine case : '.($paid + 1).'.', 409, 'WRONG_BOX');
             }
+            if ($count < 1 || $paid + $count > $card->total_days) {
+                throw new CardException('Il ne reste que '.($card->total_days - $paid).' case(s) à cotiser sur cette carte.');
+            }
 
+            // Rattrapage : plusieurs cases d'un coup, en un seul paiement, tout ou rien
+            $first = $dayIndex + 1;
+            $last = $dayIndex + $count;
             try {
                 $this->wallet->debit(
                     $user->id,
-                    $card->daily_amount,
+                    $card->daily_amount * $count,
                     'card_payment',
-                    "Cotisation carte « {$card->title} » — jour ".($dayIndex + 1),
-                    "card:{$card->id}:day:{$dayIndex}",
-                    ['card_id' => $card->id, 'day_index' => $dayIndex],
+                    $count === 1
+                        ? "Cotisation carte « {$card->title} » — jour {$first}"
+                        : "Cotisation carte « {$card->title} » — jours {$first} à {$last}",
+                    "card:{$card->id}:day:{$dayIndex}:count:{$count}",
+                    ['card_id' => $card->id, 'day_index' => $dayIndex, 'count' => $count],
                 );
             } catch (InsufficientFundsException $e) {
                 throw new CardException($e->getMessage(), 422, 'INSUFFICIENT_BALANCE');
             }
 
-            $payment = new CardPayment;
-            $payment->forceFill(['card_id' => $card->id, 'day_index' => $dayIndex, 'amount' => $card->daily_amount])->save();
+            for ($i = 0; $i < $count; $i++) {
+                $payment = new CardPayment;
+                $payment->forceFill(['card_id' => $card->id, 'day_index' => $dayIndex + $i, 'amount' => $card->daily_amount])->save();
+            }
 
             return $card;
         });

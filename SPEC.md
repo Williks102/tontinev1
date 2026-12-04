@@ -37,7 +37,8 @@ La plateforme encaisse une **commission** et gère les paiements (Mobile Money),
 - **L'utilisateur peut arrêter sa carte à tout moment** : le retrait n'attend pas la fin de la période. La commission reste **une cotisation** (jamais plus que ce qui a été cotisé : avec une seule case cotisée, tout part en commission et rien n'est versé).
 - Le retrait **clôture** la carte. Il est protégé contre le double envoi (verrou de ligne).
 - **Cotisation minimum : 500 FCFA** par case, de 2 à 366 jours, 10 cartes actives au plus par utilisateur.
-- **Pas de calendrier imposé** : une case par jour n'est pas obligatoire (« 30 jours » = 30 cases). Des **rappels de cotisation** (notifications push) invitent l'utilisateur à cotiser (Sprint 4).
+- **Pas de calendrier imposé** : une case par jour n'est pas obligatoire (« 30 jours » = 30 cases). Le jour 1 est dû le jour de la création ; l'application affiche les **jours de retard**.
+- **Rattrapage** : un utilisateur qui a manqué des jours les cotise **en un seul paiement** (`count` cases d'un coup, tout ou rien, un seul débit au journal). Des notifications push de rappel pourront inviter à cotiser (Sprint 4).
 - Une carte clôturée n'est pas supprimée : elle reste dans l'historique.
 
 ### 2.2 Exemple
@@ -115,7 +116,7 @@ Tableau de bord (position, cycle courant, bénéficiaire, montant collecté), ge
 - **Authentification** : téléphone + mot de passe, jetons Laravel Sanctum. Vérification du numéro par SMS (OTP) : à confirmer §8.
 - **Parrainage** : code unique par utilisateur, lien d'invitation et QR code, historique des filleuls, calculateur de commissions. **Barème à trancher** (§8).
 - **Vérification d'identité** : photo de la pièce (CNI/passeport), selfie, vidéo courte ; validation par un administrateur. Stockage des fichiers sur Cloudinary.
-- **Notifications push** (Firebase) : rappel de cotisation (carte), échéance proche, paiement reçu, tour reçu, retard, retrait validé.
+- **Notifications push** (Firebase) : invitation à rattraper les jours manqués (carte), échéance proche, paiement reçu, tour reçu, retard, retrait validé.
 - **Support** : messagerie entre l'utilisateur et l'administration.
 - **Module « Fête » saisonnier** (cadeaux, colis) : **hors MVP**, à spécifier plus tard.
 - **Back-office admin** : utilisateurs, bulles (création, go, remplacement), cartes, retraits, vérifications d'identité, paramètres (taux de commission…), journal d'audit.

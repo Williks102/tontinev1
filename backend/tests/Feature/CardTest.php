@@ -324,4 +324,105 @@ class CardTest extends TestCase
         $this->expectException(\Illuminate\Database\QueryException::class);
         $payment();
     }
+
+    // ---------- Rattrapage des jours manqués ----------
+
+    private function payMany(string $cardId, int $dayIndex, int $count)
+    {
+        return $this->actingAs($this->user)->postJson("/api/cards/{$cardId}/pay", ['day_index' => $dayIndex, 'count' => $count]);
+    }
+
+    public function test_missed_days_are_counted_from_the_creation_date(): void
+    {
+        $this->fund(50_000);
+        $card = $this->createCard(['total_days' => 30]);
+
+        $this->actingAs($this->user)->getJson("/api/cards/{$card}")->assertJsonPath('days_behind', 1)->assertJsonPath('catch_up_amount', 2_000);
+
+        $this->travel(4)->days();
+        $this->actingAs($this->user)->getJson("/api/cards/{$card}")->assertJsonPath('days_behind', 5)->assertJsonPath('catch_up_amount', 10_000);
+
+        $this->pay($card, 0)->assertOk();
+        $this->actingAs($this->user)->getJson("/api/cards/{$card}")->assertJsonPath('days_behind', 4);
+    }
+
+    public function test_days_behind_never_exceeds_the_card_length(): void
+    {
+        $this->fund(50_000);
+        $card = $this->createCard(['total_days' => 5]);
+
+        $this->travel(40)->days();
+
+        $this->actingAs($this->user)->getJson("/api/cards/{$card}")->assertJsonPath('days_behind', 5);
+    }
+
+    public function test_missed_days_can_be_caught_up_in_a_single_payment(): void
+    {
+        $this->fund(20_000);
+        $card = $this->createCard(['total_days' => 10]);
+        $this->travel(4)->days();
+
+        $this->payMany($card, 0, 5)->assertOk()
+            ->assertJsonPath('balance', 10_000)
+            ->assertJsonPath('card.paid_count', 5)
+            ->assertJsonPath('card.paid_days', [0, 1, 2, 3, 4])
+            ->assertJsonPath('card.next_day_index', 5)
+            ->assertJsonPath('card.days_behind', 0);
+
+        // Un seul débit au journal, pour les 5 jours
+        $this->assertSame(1, WalletTransaction::where('type', 'card_payment')->count());
+        $this->assertSame(-10_000, (int) WalletTransaction::where('type', 'card_payment')->value('amount'));
+    }
+
+    public function test_a_catch_up_is_all_or_nothing_when_the_balance_is_short(): void
+    {
+        $this->fund(7_000); // 3 jours possibles, 5 demandés
+        $card = $this->createCard(['total_days' => 10]);
+
+        $this->payMany($card, 0, 5)->assertStatus(422)->assertJsonPath('code', 'INSUFFICIENT_BALANCE');
+
+        $this->assertSame(7_000, $this->balance());
+        $this->assertSame(0, CardPayment::count());
+    }
+
+    public function test_a_catch_up_cannot_exceed_the_remaining_boxes(): void
+    {
+        $this->fund(50_000);
+        $card = $this->createCard(['total_days' => 5]);
+        $this->payAll($card, 3);
+
+        $this->payMany($card, 3, 3)->assertStatus(422); // il n'en reste que 2
+
+        $this->assertSame(44_000, $this->balance());
+        $this->assertSame(3, CardPayment::count());
+    }
+
+    public function test_a_catch_up_must_start_at_the_next_box(): void
+    {
+        $this->fund(50_000);
+        $card = $this->createCard(['total_days' => 10]);
+
+        $this->payMany($card, 2, 3)->assertStatus(409);
+
+        $this->assertSame(0, CardPayment::count());
+    }
+
+    public function test_a_catch_up_count_must_be_a_positive_integer(): void
+    {
+        $card = $this->createCard();
+
+        $this->payMany($card, 0, 0)->assertJsonValidationErrors('count');
+        $this->payMany($card, 0, -2)->assertJsonValidationErrors('count');
+    }
+
+    public function test_a_catch_up_replayed_by_a_double_tap_charges_once(): void
+    {
+        $this->fund(20_000);
+        $card = $this->createCard(['total_days' => 10]);
+
+        $this->payMany($card, 0, 4)->assertOk();
+        $this->payMany($card, 0, 4)->assertStatus(409);
+
+        $this->assertSame(12_000, $this->balance());
+    }
 }

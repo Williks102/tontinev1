@@ -43,7 +43,7 @@ class CardController extends Controller
     public function pay(PayCardRequest $request, string $card, CardService $cards): JsonResponse|CardResource
     {
         try {
-            $cards->pay($request->user(), $card, $request->validated('day_index'));
+            $cards->pay($request->user(), $card, $request->validated('day_index'), $request->validated('count') ?? 1);
         } catch (CardException $e) {
             return $this->fail($e);
         }

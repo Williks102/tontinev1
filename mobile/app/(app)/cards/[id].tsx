@@ -28,7 +28,7 @@ export default function CardDetail() {
   };
 
   const pay = useMutation({
-    mutationFn: (dayIndex: number) => payCard(id, dayIndex),
+    mutationFn: ({ dayIndex, count }: { dayIndex: number; count: number }) => payCard(id, dayIndex, count),
     onSuccess: refreshEverything,
     onError: (error) => {
       if (error instanceof ApiError && error.status === 422 && error.message.includes('Solde insuffisant')) {
@@ -99,10 +99,22 @@ export default function CardDetail() {
           </View>
         ) : (
           <>
+            {c.days_behind >= 2 && c.next_day_index !== null ? (
+              <View className="mb-3 rounded-xl bg-brand-soft p-4">
+                <Text className="font-semibold text-brand">{c.days_behind} jours de retard</Text>
+                <Text className="mb-3 mt-1 text-ink">Vous pouvez rattraper tous les jours manqués en un seul paiement.</Text>
+                <Button
+                  title={`Rattraper ${c.days_behind} jours (${formatFcfa(c.catch_up_amount)})`}
+                  onPress={() => pay.mutate({ dayIndex: c.next_day_index!, count: c.days_behind })}
+                  loading={pay.isPending}
+                />
+              </View>
+            ) : null}
             {c.next_day_index !== null ? (
               <Button
+                variant={c.days_behind >= 2 ? 'outline' : 'primary'}
                 title={`Cotiser ${formatFcfa(c.daily_amount)} (jour ${c.next_day_index + 1}/${c.total_days})`}
-                onPress={() => pay.mutate(c.next_day_index!)}
+                onPress={() => pay.mutate({ dayIndex: c.next_day_index!, count: 1 })}
                 loading={pay.isPending}
               />
             ) : (
