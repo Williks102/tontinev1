@@ -2,7 +2,8 @@ import { useMutation } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/hooks/useAuth';
@@ -49,7 +50,7 @@ export default function Identity() {
     return (
       <View className="flex-1 items-center justify-center bg-surface px-8">
         <Text className="text-4xl text-success">{status === 'verified' ? '✓' : '…'}</Text>
-        <Text className="mt-2 text-center text-lg font-semibold text-ink">{status === 'verified' ? 'Identité vérifiée' : 'Demande en cours d\'examen'}</Text>
+        <Text className="mt-2 text-center text-lg font-body-semi text-ink">{status === 'verified' ? 'Identité vérifiée' : 'Demande en cours d\'examen'}</Text>
         <Text className="mt-1 text-center text-muted">
           {status === 'verified' ? 'Merci, votre compte est vérifié.' : 'Vous serez prévenu dès la décision de l\'administrateur.'}
         </Text>
@@ -67,7 +68,7 @@ export default function Identity() {
     <ScrollView className="flex-1 bg-surface" contentContainerClassName="p-5 pb-10">
       {status === 'rejected' ? (
         <View className="mb-4 rounded-xl bg-white p-4">
-          <Text className="font-semibold text-danger">Votre précédente demande a été refusée.</Text>
+          <Text className="font-body-semi text-danger">Votre précédente demande a été refusée.</Text>
           <Text className="mt-1 text-muted">Reprenez des photos nettes et lisibles.</Text>
         </View>
       ) : null}

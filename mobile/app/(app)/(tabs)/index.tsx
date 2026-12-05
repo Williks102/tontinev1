@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CardProgress } from '@/components/card/CardProgress';
@@ -53,16 +54,16 @@ export default function Home() {
     >
       <View className="mb-5 flex-row items-center">
         <View className="h-11 w-11 items-center justify-center rounded-full bg-brand">
-          <Text className="font-extrabold text-white">{initials(user?.full_name ?? '')}</Text>
+          <Text className="font-display text-white">{initials(user?.full_name ?? '')}</Text>
         </View>
         <View className="ml-3">
           <Text className="text-sm text-muted">Bonjour,</Text>
-          <Text className="text-lg font-extrabold text-ink">{user?.full_name}</Text>
+          <Text className="text-lg font-display text-ink">{user?.full_name}</Text>
         </View>
       </View>
 
       <BalanceCard label="Solde disponible">
-        <Text className="mt-1 text-4xl font-extrabold text-white">{formatFcfa(wallet.data.balance)}</Text>
+        <Text className="mt-1 text-4xl font-display text-white">{formatFcfa(wallet.data.balance)}</Text>
         <View className="mt-5 flex-row gap-3">
           <View className="flex-1">
             <Button title="Recharger" onPress={() => router.push('/recharge')} />
@@ -72,15 +73,15 @@ export default function Home() {
             onPress={() => router.push('/withdraw')}
             className="min-h-[52px] flex-1 items-center justify-center rounded-2xl border-[1.5px] border-white/60 active:bg-white/10"
           >
-            <Text className="text-base font-bold text-white">Retirer</Text>
+            <Text className="text-base font-body-bold text-white">Retirer</Text>
           </Pressable>
         </View>
       </BalanceCard>
 
       <View className="mb-3 mt-6 flex-row items-baseline justify-between">
-        <Text className="text-lg font-extrabold text-ink">Mes épargnes</Text>
+        <Text className="text-lg font-display text-ink">Mes épargnes</Text>
         <Pressable accessibilityRole="link" onPress={() => router.push('/cards')}>
-          <Text className="font-bold text-brand">Tout voir</Text>
+          <Text className="font-body-bold text-brand">Tout voir</Text>
         </Pressable>
       </View>
 
@@ -100,13 +101,13 @@ export default function Home() {
           <View className="mb-3 flex-row items-center">
             <IconBadge name="card-outline" />
             <View className="mx-3 flex-1">
-              <Text className="text-base font-extrabold text-ink">Carte · {c.title}</Text>
+              <Text className="text-base font-display text-ink">Carte · {c.title}</Text>
               <Text className="text-sm text-muted">{formatFcfa(c.daily_amount)} par jour</Text>
             </View>
             {c.days_behind > 0 && c.next_day_index !== null ? <Pill tone="gold">À cotiser</Pill> : null}
           </View>
           <View className="mb-2 flex-row justify-between">
-            <Text className="text-sm font-bold text-ink">
+            <Text className="text-sm font-body-bold text-ink">
               {c.paid_count} / {c.total_days} cases
             </Text>
             <Text className="text-sm text-muted">{formatFcfa(c.paid_total)}</Text>
@@ -124,7 +125,7 @@ export default function Home() {
           <View className="flex-row items-center">
             <IconBadge name="people-outline" tone="gold" />
             <View className="mx-3 flex-1">
-              <Text className="text-base font-extrabold text-ink">Bulle · {b.name}</Text>
+              <Text className="text-base font-display text-ink">Bulle · {b.name}</Text>
               <Text className="text-sm text-muted">
                 {formatFcfa(b.per_position_amount)} {periodLabel(b)}
               </Text>
@@ -134,7 +135,7 @@ export default function Home() {
         </Pressable>
       ))}
 
-      <Text className="mb-3 mt-4 text-lg font-extrabold text-ink">Plus</Text>
+      <Text className="mb-3 mt-4 text-lg font-display text-ink">Plus</Text>
       <NavRow icon="gift-outline" tone="gold" title="Parrainage" subtitle="Invitez vos proches" onPress={() => router.push('/referral')} />
       {user?.identity_status !== 'verified' ? (
         <NavRow

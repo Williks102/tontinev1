@@ -1,10 +1,10 @@
 import { Stack } from 'expo-router';
 
-import { colors } from '@/lib/theme';
+import { colors, fonts } from '@/lib/theme';
 
 export default function AppLayout() {
   return (
-    <Stack screenOptions={{ headerTintColor: colors.brand, headerTitleStyle: { color: colors.ink, fontWeight: '800' }, headerShadowVisible: false, headerStyle: { backgroundColor: colors.surface }, contentStyle: { backgroundColor: colors.surface } }}>
+    <Stack screenOptions={{ headerTintColor: colors.brand, headerTitleStyle: { color: colors.ink, fontFamily: fonts.display }, headerShadowVisible: false, headerStyle: { backgroundColor: colors.surface }, contentStyle: { backgroundColor: colors.surface } }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="recharge" options={{ title: 'Recharger mon portefeuille' }} />
       <Stack.Screen name="cards/new" options={{ title: 'Nouvelle carte' }} />

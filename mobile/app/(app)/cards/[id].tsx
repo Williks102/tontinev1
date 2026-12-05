@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 import { BoxGrid } from '@/components/card/BoxGrid';
 import { Button } from '@/components/ui/Button';
@@ -80,15 +81,15 @@ export default function CardDetail() {
         <View className="flex-row items-end justify-between">
           <View>
             <Text className="text-sm text-white/85">{c.title}</Text>
-            <Text className="text-3xl font-extrabold text-white">{formatFcfa(c.paid_total)}</Text>
+            <Text className="text-3xl font-display text-white">{formatFcfa(c.paid_total)}</Text>
             <Text className="text-sm text-white/85">
               {formatFcfa(c.daily_amount)} par jour · {c.total_days} jours
             </Text>
           </View>
           <View className="items-end">
-            <Text className="text-3xl font-extrabold text-white">
+            <Text className="text-3xl font-display text-white">
               {c.paid_count}
-              <Text className="text-base font-bold text-white/85"> / {c.total_days}</Text>
+              <Text className="text-base font-body-bold text-white/85"> / {c.total_days}</Text>
             </Text>
             <Text className="text-sm text-white/85">cases cochées</Text>
           </View>
@@ -107,7 +108,7 @@ export default function CardDetail() {
       <View className="mt-6">
         {c.status === 'completed' ? (
           <View className="rounded-2xl bg-gold-soft p-4">
-            <Text className="font-bold text-gold-ink">Carte terminée</Text>
+            <Text className="font-body-bold text-gold-ink">Carte terminée</Text>
             <Text className="mt-1 text-ink">
               {formatFcfa(c.payout ?? 0)} versés, dont une commission de {formatFcfa(c.commission ?? 0)} retenue.
             </Text>
@@ -116,7 +117,7 @@ export default function CardDetail() {
           <>
             {c.days_behind >= 2 && c.next_day_index !== null ? (
               <View className="mb-3 rounded-2xl bg-gold-soft p-4">
-                <Text className="font-bold text-gold-ink">{c.days_behind} jours de retard</Text>
+                <Text className="font-body-bold text-gold-ink">{c.days_behind} jours de retard</Text>
                 <Text className="mb-3 mt-1 text-ink">Vous pouvez rattraper tous les jours manqués en un seul paiement.</Text>
                 <Button
                   title={`Rattraper ${c.days_behind} jours (${formatFcfa(c.catch_up_amount)})`}

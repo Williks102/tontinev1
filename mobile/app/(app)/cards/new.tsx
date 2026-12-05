@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 import { Button } from '@/components/ui/Button';
 import { ActionBar, Chip } from '@/components/ui/Surface';
@@ -80,11 +81,11 @@ export default function NewCard() {
         {ready ? (
           <View className="mb-5 rounded-xl bg-brand-soft p-4">
             <Text className="text-ink">
-              Total cotisé : <Text className="font-semibold">{formatFcfa(total)}</Text>
+              Total cotisé : <Text className="font-body-semi">{formatFcfa(total)}</Text>
             </Text>
             <Text className="mt-1 text-ink">
               Au retrait, la plateforme retient une cotisation ({formatFcfa(dailyNumber)}) : si vous allez au bout, vous recevrez{' '}
-              <Text className="font-semibold">{formatFcfa(Math.max(0, total - dailyNumber))}</Text>. Vous pouvez arrêter la carte à tout moment (même
+              <Text className="font-body-semi">{formatFcfa(Math.max(0, total - dailyNumber))}</Text>. Vous pouvez arrêter la carte à tout moment (même
               commission).
             </Text>
           </View>

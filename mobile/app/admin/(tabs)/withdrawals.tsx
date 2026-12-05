@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, RefreshControl, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -39,7 +40,7 @@ function Row({ w, onChanged }: { w: Withdrawal; onChanged: () => Promise<void> }
   return (
     <View className="mb-3 rounded-2xl bg-white p-4">
       <View className="flex-row items-center justify-between">
-        <Text className="text-base font-semibold text-ink">{formatFcfa(w.amount)}</Text>
+        <Text className="text-base font-body-semi text-ink">{formatFcfa(w.amount)}</Text>
         <Pill tone={w.status === 'paid' ? 'success' : w.status === 'rejected' ? 'danger' : w.status === 'cancelled' ? 'muted' : 'gold'}>{w.status === 'pending' ? 'À valider' : w.status === 'approved' ? 'À envoyer' : w.status === 'paid' ? 'Envoyé' : w.status === 'rejected' ? 'Refusé' : 'Annulé'}</Pill>
       </View>
       <Text className="mt-1 text-ink">{w.user?.full_name}</Text>

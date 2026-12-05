@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -41,7 +42,7 @@ export default function AdminSettings() {
 
   return (
     <ScrollView className="flex-1 bg-surface" contentContainerClassName="p-5 pb-10" keyboardShouldPersistTaps="handled">
-      <Text className="mb-1 text-lg font-semibold text-ink">Parrainage</Text>
+      <Text className="mb-1 text-lg font-body-semi text-ink">Parrainage</Text>
       <Text className="mb-4 text-muted">
         Le bonus est versé après la première vraie recharge du filleul. Il est financé par la plateforme : à 0, le parrainage ne rapporte rien. Un changement ne s'applique qu'aux prochaines recharges.
       </Text>

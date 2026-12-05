@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View, KeyboardAvoidingView, Platform } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, View, KeyboardAvoidingView, Platform } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -61,11 +62,11 @@ export default function Withdraw() {
     <KeyboardAvoidingView className="flex-1 bg-surface" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView className="flex-1" contentContainerClassName="p-5 pb-10" keyboardShouldPersistTaps="handled">
         <Text className="mb-1 text-muted">Solde disponible</Text>
-        <Text className="mb-5 text-3xl font-bold text-ink">{formatFcfa(user?.balance ?? 0)}</Text>
+        <Text className="mb-5 text-3xl font-body-bold text-ink">{formatFcfa(user?.balance ?? 0)}</Text>
 
         <TextField label="Montant à retirer (FCFA)" keyboardType="number-pad" value={amount} onChangeText={setAmount} error={fieldError('amount')} />
 
-        <Text className="mb-2 text-sm font-medium text-ink">Réseau</Text>
+        <Text className="mb-2 text-sm font-body-medium text-ink">Réseau</Text>
         <View className="mb-4 flex-row flex-wrap gap-2">
           {NETWORKS.map((n) => (
             <Chip key={n.code} label={n.label} selected={network === n.code} onPress={() => setNetwork(n.code)} />
@@ -80,7 +81,7 @@ export default function Withdraw() {
 
         <Text className="text-center text-sm text-muted">Le montant est débité tout de suite. Si le retrait est refusé ou annulé, il vous est rendu.</Text>
 
-        <Text className="mb-3 mt-8 text-lg font-semibold text-ink">Mes retraits</Text>
+        <Text className="mb-3 mt-8 text-lg font-body-semi text-ink">Mes retraits</Text>
         {list.isPending ? (
           <ActivityIndicator color={colors.brand} />
         ) : list.isError ? (
@@ -91,7 +92,7 @@ export default function Withdraw() {
           list.data.map((w) => (
             <View key={w.id} className="mb-3 rounded-2xl bg-white p-4">
               <View className="flex-row items-center justify-between">
-                <Text className="text-base font-semibold text-ink">{formatFcfa(w.amount)}</Text>
+                <Text className="text-base font-body-semi text-ink">{formatFcfa(w.amount)}</Text>
                 <Pill tone={STATUS[w.status].tone}>{STATUS[w.status].label}</Pill>
               </View>
               <Text className="mt-1 text-sm text-muted">

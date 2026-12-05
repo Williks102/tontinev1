@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 import { ErrorState } from '@/components/ui/ErrorState';
 import { BalanceCard, NavRow } from '@/components/ui/Surface';
@@ -19,10 +20,10 @@ function Stat({ label, value, hint, onPress }: { label: string; value: string; h
       className="mb-3 min-h-[44px] w-[48.5%] rounded-2xl border border-line bg-white p-4 active:bg-brand-soft"
     >
       <View className="flex-row items-center justify-between">
-        <Text className="mr-1 flex-1 text-xs font-semibold text-muted">{label}</Text>
+        <Text className="mr-1 flex-1 text-xs font-body-semi text-muted">{label}</Text>
         <Ionicons name="chevron-forward" size={16} color={colors.muted} />
       </View>
-      <Text className="mt-1 text-xl font-extrabold text-ink">{value}</Text>
+      <Text className="mt-1 text-xl font-display text-ink">{value}</Text>
       {hint ? <Text className="mt-0.5 text-xs text-muted">{hint}</Text> : null}
     </Pressable>
   );
@@ -56,7 +57,7 @@ export default function AdminDashboard() {
       refreshControl={<RefreshControl refreshing={stats.isRefetching} onRefresh={() => void stats.refetch()} tintColor={colors.brand} />}
     >
       <Text className="mb-4 text-base text-muted">
-        Bonjour <Text className="font-bold text-ink">{user?.full_name}</Text>, voici l'activité de la plateforme.
+        Bonjour <Text className="font-body-bold text-ink">{user?.full_name}</Text>, voici l'activité de la plateforme.
       </Text>
 
       <Pressable
@@ -65,7 +66,7 @@ export default function AdminDashboard() {
         onPress={() => router.push('/admin/deposits')}
       >
         <BalanceCard label="Recharges confirmées aujourd'hui">
-          <Text className="mt-1 text-4xl font-extrabold text-white">{formatFcfa(s.deposits_today_amount)}</Text>
+          <Text className="mt-1 text-4xl font-display text-white">{formatFcfa(s.deposits_today_amount)}</Text>
           <View className="mt-3 flex-row items-center justify-between">
             <Text className="text-sm text-white/80">Total depuis le début : {formatFcfa(s.deposits_total_amount)}</Text>
             <Ionicons name="chevron-forward" size={18} color={colors.white} />
@@ -73,10 +74,10 @@ export default function AdminDashboard() {
         </BalanceCard>
       </Pressable>
 
-      <Text className="mb-3 mt-6 text-lg font-extrabold text-ink">À traiter</Text>
+      <Text className="mb-3 mt-6 text-lg font-display text-ink">À traiter</Text>
       {nothingToDo ? (
         <View className="rounded-2xl bg-brand-soft p-4">
-          <Text className="font-bold text-brand">Tout est à jour</Text>
+          <Text className="font-body-bold text-brand">Tout est à jour</Text>
           <Text className="mt-1 text-muted">Aucun retrait ni aucune recharge en attente de votre décision.</Text>
         </View>
       ) : null}
@@ -106,7 +107,7 @@ export default function AdminDashboard() {
         />
       ) : null}
 
-      <Text className="mb-3 mt-6 text-lg font-extrabold text-ink">Activité</Text>
+      <Text className="mb-3 mt-6 text-lg font-display text-ink">Activité</Text>
       <View className="flex-row flex-wrap justify-between">
         <Stat label="Utilisateurs" value={String(s.users)} hint={`+${s.new_users_7d} en 7 jours`} onPress={() => router.push('/admin/users')} />
         <Stat label="Soldes des portefeuilles" value={formatFcfa(s.wallet_total)} onPress={() => router.push('/admin/users')} />

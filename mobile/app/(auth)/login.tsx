@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
@@ -32,7 +33,7 @@ export default function Login() {
         <View className="mb-6 h-16 w-16 items-center justify-center rounded-[20px] bg-brand-dark">
           <View className="h-8 w-8 rounded-full bg-gold" />
         </View>
-        <Text className="text-3xl font-extrabold text-brand-dark">Tontine Pro</Text>
+        <Text className="text-3xl font-display text-brand-dark">Tontine Pro</Text>
         <Text className="mb-8 mt-1 text-muted">Connectez-vous à votre compte</Text>
 
         <TextField label="Téléphone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="07 07 00 00 00" />
@@ -43,7 +44,7 @@ export default function Login() {
 
         <View className="mt-6 flex-row justify-center">
           <Text className="text-muted">Pas encore de compte ? </Text>
-          <Link href="/register" className="font-semibold text-brand">
+          <Link href="/register" className="font-body-semi text-brand">
             Créer un compte
           </Link>
         </View>

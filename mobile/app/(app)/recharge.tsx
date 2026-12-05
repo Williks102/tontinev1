@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Surface';
@@ -105,7 +106,7 @@ export default function Recharge() {
         {deposit.status === 'pending' && !timedOut && (
           <>
             <ActivityIndicator size="large" color={colors.brand} />
-            <Text className="mt-6 text-center text-lg font-semibold text-ink">En attente de votre paiement</Text>
+            <Text className="mt-6 text-center text-lg font-body-semi text-ink">En attente de votre paiement</Text>
             <Text className="mt-2 text-center text-muted">
               {deposit.payment_url
                 ? 'Terminez le paiement sur la page ouverte, puis revenez ici.'
@@ -120,7 +121,7 @@ export default function Recharge() {
         )}
         {deposit.status === 'pending' && timedOut && (
           <>
-            <Text className="text-center text-lg font-semibold text-ink">Paiement non confirmé</Text>
+            <Text className="text-center text-lg font-body-semi text-ink">Paiement non confirmé</Text>
             <Text className="mb-6 mt-2 text-center text-muted">
               Si vous avez payé, votre solde sera mis à jour dès la confirmation. Vous pouvez quitter cet écran.
             </Text>
@@ -130,21 +131,21 @@ export default function Recharge() {
         {deposit.status === 'succeeded' && (
           <>
             <Text className="text-4xl text-success">✓</Text>
-            <Text className="mt-2 text-center text-lg font-semibold text-ink">Recharge réussie</Text>
+            <Text className="mt-2 text-center text-lg font-body-semi text-ink">Recharge réussie</Text>
             <Text className="mb-6 mt-1 text-center text-muted">{formatFcfa(deposit.amount)} ajoutés à votre portefeuille.</Text>
             <Button title="Terminer" onPress={() => router.back()} />
           </>
         )}
         {deposit.status === 'failed' && (
           <>
-            <Text className="text-center text-lg font-semibold text-danger">Paiement échoué</Text>
+            <Text className="text-center text-lg font-body-semi text-danger">Paiement échoué</Text>
             <Text className="mb-6 mt-2 text-center text-muted">Aucun montant n'a été ajouté. Vous pouvez réessayer.</Text>
             <Button title="Réessayer" onPress={() => setDeposit(null)} />
           </>
         )}
         {deposit.status === 'review' && (
           <>
-            <Text className="text-center text-lg font-semibold text-ink">Paiement en vérification</Text>
+            <Text className="text-center text-lg font-body-semi text-ink">Paiement en vérification</Text>
             <Text className="mb-6 mt-2 text-center text-muted">
               Le montant payé ne correspond pas à la demande. Notre équipe va le vérifier : contactez le support si besoin.
             </Text>
@@ -171,13 +172,13 @@ export default function Recharge() {
               onPress={() => setProvider(p)}
               className={`flex-1 items-center rounded-xl border py-3 ${selectedProvider === p ? 'border-brand bg-brand-soft' : 'border-line bg-white'}`}
             >
-              <Text className={selectedProvider === p ? 'font-semibold text-brand' : 'text-ink'}>{PROVIDER_LABELS[p] ?? p}</Text>
+              <Text className={selectedProvider === p ? 'font-body-semi text-brand' : 'text-ink'}>{PROVIDER_LABELS[p] ?? p}</Text>
             </Pressable>
           ))}
         </View>
       )}
 
-      <Text className="mb-2 text-sm font-medium text-ink">Montant</Text>
+      <Text className="mb-2 text-sm font-body-medium text-ink">Montant</Text>
       <View className="mb-3 flex-row flex-wrap gap-2">
         {QUICK_AMOUNTS.filter((a) => a >= min && a <= max).map((a) => (
           <Chip key={a} label={formatFcfa(a)} selected={amount === String(a)} onPress={() => setAmount(String(a))} />
@@ -194,7 +195,7 @@ export default function Recharge() {
 
       {selectedProvider === 'feexpay' && (
         <>
-          <Text className="mb-2 text-sm font-medium text-ink">Réseau</Text>
+          <Text className="mb-2 text-sm font-body-medium text-ink">Réseau</Text>
           <View className="mb-1 flex-row flex-wrap gap-2">
             {networks.map((n) => (
               <Chip key={n.code} label={n.label} selected={network === n.code} onPress={() => setNetwork(n.code)} />

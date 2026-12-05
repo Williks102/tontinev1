@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -31,7 +32,7 @@ function Row({ u, onChanged }: { u: AdminUser; onChanged: () => Promise<void> })
   return (
     <View className="mb-3 rounded-2xl border border-line bg-white p-4">
       <View className="flex-row items-center justify-between">
-        <Text className="mr-2 flex-1 text-base font-extrabold text-ink">{u.full_name}</Text>
+        <Text className="mr-2 flex-1 text-base font-display text-ink">{u.full_name}</Text>
         {u.is_banned ? <Pill tone="gold">Suspendu</Pill> : u.role === 'admin' ? <Pill>Admin</Pill> : null}
       </View>
       <Text className="text-sm text-muted">

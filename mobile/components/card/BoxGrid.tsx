@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 interface Props {
   total: number;
@@ -31,7 +32,7 @@ export function BoxGrid({ total, paidDays, nextIndex }: Props) {
                   isPaid ? 'border-brand bg-brand' : isNext ? 'border-gold bg-gold-soft' : 'border-transparent bg-surface'
                 }`}
               >
-                <Text className={`text-sm font-bold ${isPaid ? 'text-white' : isNext ? 'text-ink' : 'text-muted'}`}>{isPaid ? '✓' : i + 1}</Text>
+                <Text className={`text-sm font-body-bold ${isPaid ? 'text-white' : isNext ? 'text-ink' : 'text-muted'}`}>{isPaid ? '✓' : i + 1}</Text>
               </View>
             );
           })}

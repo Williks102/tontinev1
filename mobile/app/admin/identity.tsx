@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Image, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, RefreshControl, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -22,7 +23,7 @@ function Row({ item, onDone }: { item: AdminIdentityRequest; onDone: () => Promi
 
   return (
     <View className="mb-4 rounded-2xl bg-white p-4">
-      <Text className="mb-2 text-base font-semibold text-ink">{item.user.full_name}</Text>
+      <Text className="mb-2 text-base font-body-semi text-ink">{item.user.full_name}</Text>
       <View className="mb-3 flex-row">
         {[item.document_url, item.selfie_url].map((url, i) => (
           <View key={i} className="mr-2 h-40 flex-1 overflow-hidden rounded-xl bg-surface">

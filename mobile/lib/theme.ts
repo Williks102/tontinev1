@@ -16,3 +16,12 @@ export const colors = {
   dangerSoft: '#fbe9e6',
   white: '#ffffff',
 } as const;
+
+/** Mêmes familles que global.css, pour les props qui n'acceptent pas de classes. */
+export const fonts = {
+  body: 'Inter_400Regular',
+  bodyMedium: 'Inter_500Medium',
+  bodySemi: 'Inter_600SemiBold',
+  bodyBold: 'Inter_700Bold',
+  display: 'Sora_700Bold',
+} as const;

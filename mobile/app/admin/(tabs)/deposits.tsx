@@ -1,6 +1,7 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -63,7 +64,7 @@ export default function AdminDeposits() {
           {rows.map((d) => (
             <View key={d.id} className="mb-3 rounded-2xl border border-line bg-white p-4">
               <View className="flex-row items-center justify-between">
-                <Text className="text-lg font-extrabold text-ink">{formatFcfa(d.amount)}</Text>
+                <Text className="text-lg font-display text-ink">{formatFcfa(d.amount)}</Text>
                 <Pill tone={STATUS[d.status].tone}>{STATUS[d.status].label}</Pill>
               </View>
               <Text className="mt-1 text-base text-ink">{d.user.full_name ?? 'Utilisateur supprimé'}</Text>

@@ -1,4 +1,5 @@
-import { Text, TextInput, View, type TextInputProps } from 'react-native';
+import { View, type TextInputProps } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 
 import { colors } from '@/lib/theme';
 
@@ -10,7 +11,7 @@ interface Props extends TextInputProps {
 export function TextField({ label, error, ...input }: Props) {
   return (
     <View className="mb-4">
-      <Text className="mb-1.5 text-sm font-bold text-ink">{label}</Text>
+      <Text className="mb-1.5 text-sm font-body-bold text-ink">{label}</Text>
       <TextInput
         placeholderTextColor={colors.muted}
         autoCapitalize="none"

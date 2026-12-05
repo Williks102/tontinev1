@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 
-import { colors } from '@/lib/theme';
+import { colors, fonts } from '@/lib/theme';
 
 /** Espace administrateur : onglets (tableau de bord, retraits, recharges, bulles, plus) et écrans de détail par-dessus. */
 export default function AdminLayout() {
@@ -8,7 +8,7 @@ export default function AdminLayout() {
     <Stack
       screenOptions={{
         headerTintColor: colors.brand,
-        headerTitleStyle: { color: colors.ink, fontWeight: '800' },
+        headerTitleStyle: { color: colors.ink, fontFamily: fonts.display },
         headerShadowVisible: false,
         headerStyle: { backgroundColor: colors.surface },
         contentStyle: { backgroundColor: colors.surface },
