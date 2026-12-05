@@ -111,7 +111,7 @@ class DepositTest extends TestCase
         $this->assertSame(0, $this->balance());
         $this->assertSame(0, WalletTransaction::count());
         Http::assertSent(fn (HttpRequest $r) => str_contains($r->url(), '/requesttopay/mtn_ci')
-            && $r['amount'] === 10_000 && $r['phoneNumber'] === '+2250707000001');
+            && $r['amount'] === 10_000 && $r['phoneNumber'] === '2250707000001');
     }
 
     public function test_deposit_amount_is_bounded(): void

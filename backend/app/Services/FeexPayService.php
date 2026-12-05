@@ -6,6 +6,7 @@ use App\Contracts\PaymentGateway;
 use App\Exceptions\FeexPayException;
 use App\Models\Deposit;
 use App\Models\User;
+use App\Support\Phone;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use Throwable;
@@ -76,7 +77,7 @@ class FeexPayService implements PaymentGateway
         $body = [
             'shop' => config('services.feexpay.shop_id'),
             'amount' => $deposit->amount,
-            'phoneNumber' => $deposit->phone,
+            'phoneNumber' => Phone::forFeexPay($deposit->phone) ?? $deposit->phone,
             // FeexPay : sans caractères spéciaux et 30 caractères au plus
             'description' => 'TontinePro'.substr(str_replace('-', '', $deposit->id), -18),
         ];
