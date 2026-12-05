@@ -9,7 +9,7 @@
     "android": {
       "package": "com.tontinepro.app",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 2
+      "versionCode": 3
     },
     "plugins": [
       "expo-router",

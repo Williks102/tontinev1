@@ -24,7 +24,7 @@ class BubbleDiscoverController extends Controller
     {
         $me = $request->user()->id;
 
-        $open = fn () => Bubble::query()
+        $openQuery = fn () => Bubble::query()
             ->where('status', Bubble::FILLING)
             ->withCount([
                 'slots as filled_positions',
@@ -49,7 +49,7 @@ class BubbleDiscoverController extends Controller
         ];
 
         // Les bulles ouvertes sont peu nombreuses : on classe en PHP (PostgreSQL n'accepte pas un alias de comptage dans HAVING / ORDER BY expression)
-        $all = $open()->orderByDesc('created_at')->limit(200)->get();
+        $all = $openQuery()->orderByDesc('created_at')->limit(200)->get();
 
         $new = $all->filter(fn (Bubble $b) => $b->created_at->greaterThanOrEqualTo(now()->subDays(self::NEW_DAYS)))->take(self::LIMIT);
 
@@ -57,7 +57,14 @@ class BubbleDiscoverController extends Controller
             ->sortByDesc(fn (Bubble $b) => [$b->recent_joins, $b->filled_positions / $b->max_positions])
             ->take(self::LIMIT);
 
+        // Les autres bulles ouvertes : on peut toujours rejoindre une bulle ouverte, même ancienne et calme (les plus remplies d'abord)
+        $shown = $new->pluck('id')->merge($trending->pluck('id'));
+        $open = $all->reject(fn (Bubble $b) => $shown->contains($b->id))
+            ->sortByDesc(fn (Bubble $b) => $b->filled_positions / $b->max_positions)
+            ->take(self::LIMIT);
+
         return response()->json([
+            'open' => $open->map($teaser)->values(),
             'new' => $new->map($teaser)->values(),
             'trending' => $trending->map($teaser)->values(),
         ]);

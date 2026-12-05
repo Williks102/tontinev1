@@ -9,7 +9,7 @@ import { formatFcfa } from '@/lib/format';
 import type { DiscoverBubble } from '@/lib/types';
 
 /** Carte d'une bulle ouverte proposée sur l'accueil : cagnotte, cotisation, places restantes, et un bouton pour la rejoindre. */
-export function BubbleTeaser({ bubble, badge, onOpen }: { bubble: DiscoverBubble; badge: 'new' | 'trending'; onOpen: () => void }) {
+export function BubbleTeaser({ bubble, badge, onOpen }: { bubble: DiscoverBubble; badge: 'new' | 'trending' | 'open'; onOpen: () => void }) {
   const left = bubble.free_positions;
   const isMember = bubble.my_positions > 0;
 
@@ -24,7 +24,13 @@ export function BubbleTeaser({ bubble, badge, onOpen }: { bubble: DiscoverBubble
           </View>
         </View>
         <View className="mb-3 flex-row flex-wrap items-center gap-2">
-          {badge === 'trending' ? <Pill tone="gold">{`Ça cartonne : +${bubble.recent_joins} cette semaine`}</Pill> : <Pill tone="brand">Nouveau</Pill>}
+          {badge === 'trending' ? (
+            <Pill tone="gold">{`Ça cartonne : +${bubble.recent_joins} cette semaine`}</Pill>
+          ) : badge === 'new' ? (
+            <Pill tone="brand">Nouveau</Pill>
+          ) : (
+            <Pill tone="muted">Ouverte</Pill>
+          )}
           {isMember ? <Pill tone="success">Vous y êtes</Pill> : null}
         </View>
         <Text className="mb-2 text-sm text-ink">

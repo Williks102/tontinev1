@@ -48,6 +48,8 @@ export default function Home() {
   const trending = discover.data?.trending ?? [];
   const trendingIds = new Set(trending.map((b) => b.id));
   const fresh = (discover.data?.new ?? []).filter((b) => !trendingIds.has(b.id)); // une bulle n'apparaît qu'une fois
+  const shownIds = new Set([...trendingIds, ...fresh.map((b) => b.id)]);
+  const others = (discover.data?.open ?? []).filter((b) => !shownIds.has(b.id));
   const openBubble = (id: string) => router.push({ pathname: '/bubbles/[id]', params: { id } });
   const myBubbles = (bubbles.data ?? []).filter((b) => b.my_positions > 0).slice(0, 2);
   const refreshAll = () => void Promise.all([wallet.refetch(), cards.refetch(), bubbles.refetch(), discover.refetch()]);
@@ -158,7 +160,7 @@ export default function Home() {
           <Button title="Réessayer" variant="outline" onPress={() => void discover.refetch()} />
         </View>
       ) : null}
-      {discover.data && trending.length === 0 && fresh.length === 0 ? (
+      {discover.data && trending.length === 0 && fresh.length === 0 && others.length === 0 ? (
         <View className="rounded-2xl border border-line bg-white p-4">
           <Text className="text-muted">Aucune bulle ouverte pour le moment. Revenez bientôt : les nouvelles bulles apparaîtront ici.</Text>
         </View>
@@ -168,6 +170,9 @@ export default function Home() {
       ))}
       {fresh.map((b) => (
         <BubbleTeaser key={b.id} bubble={b} badge="new" onOpen={() => openBubble(b.id)} />
+      ))}
+      {others.map((b) => (
+        <BubbleTeaser key={b.id} bubble={b} badge="open" onOpen={() => openBubble(b.id)} />
       ))}
 
       <Text className="mb-3 mt-4 text-lg font-display text-ink">Plus</Text>

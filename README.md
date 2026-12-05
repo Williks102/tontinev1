@@ -81,7 +81,7 @@ Toutes les routes sont sous `/api`. Le jeton s'envoie dans l'en-tête `Authoriza
 | POST | `/withdrawals` | Demande un retrait Mobile Money (`amount`, `network`, `phone`) : le montant est débité tout de suite |
 | POST | `/withdrawals/{id}/cancel` | Annule un retrait en attente (remboursé) |
 | POST/DELETE | `/devices` | Enregistre / retire le jeton push de l'appareil |
-| GET | `/bubbles/discover` | Vitrine de l'accueil : `new` (ouvertes, créées il y a moins de 14 jours) et `trending` (ouvertes avec des positions prises ces 7 derniers jours, les plus actives d'abord) ; aucun nom ni téléphone de membre |
+| GET | `/bubbles/discover` | Vitrine de l'accueil : `new` (ouvertes, créées il y a moins de 14 jours), `open` (les autres bulles ouvertes) et `trending` (ouvertes avec des positions prises ces 7 derniers jours, les plus actives d'abord) ; aucun nom ni téléphone de membre |
 | GET | `/admin/insights?days=7|30|90` ou `?period=day|week|month` | Statistiques par jour (recharges, commissions cartes/bulles, retraits payés, nouveaux comptes) avec la période précédente ; lecture seule |
 | GET | `/admin/stats`, `/admin/audit`, `/admin/users?q=` | Tableau de bord, journal d'audit, utilisateurs (admin) |
 | POST | `/admin/users/{id}/ban`, `/unban` | Suspend / réactive (déconnecte immédiatement ; un admin ne se suspend pas) |

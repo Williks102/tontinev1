@@ -310,6 +310,8 @@ export interface DiscoverBubble {
 }
 
 export interface BubbleDiscover {
+  /** Autres bulles ouvertes, même anciennes et calmes. */
+  open: DiscoverBubble[];
   new: DiscoverBubble[];
   trending: DiscoverBubble[];
 }
