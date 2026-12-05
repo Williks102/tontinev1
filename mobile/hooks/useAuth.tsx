@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { User } from '@/lib/types';
 import { setUnauthorizedHandler, ApiError } from '@/services/api';
 import * as authApi from '@/services/auth';
+import { unregisterPush } from '@/services/push';
 import { clearToken, getToken, setToken } from '@/services/storage';
 
 interface AuthContextValue {
@@ -74,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(u);
       },
       signOut: async () => {
+        await unregisterPush(); // avant de perdre le jeton d'authentification
         try {
           await authApi.logout();
         } catch {

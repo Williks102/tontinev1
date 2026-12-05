@@ -10,12 +10,14 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { ErrorState } from '@/components/ui/ErrorState';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { colors } from '@/lib/theme';
 
 const queryClient = new QueryClient();
 
 function RootStack() {
   const { user, loading, startupError, retry } = useAuth();
+  usePushNotifications(user);
   const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Sora_700Bold });
 
   // Si les polices échouent, on continue avec la police du système plutôt que de bloquer l'application.

@@ -9,11 +9,13 @@
     "android": {
       "package": "com.tontinepro.app",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 4
+      "versionCode": 5,
+      "googleServicesFile": "./google-services.json"
     },
     "plugins": [
       "expo-router",
       "expo-secure-store",
+      "expo-notifications",
       ["expo-image-picker", { "photosPermission": "Tontine Pro a besoin de vos photos pour envoyer votre pièce d'identité.", "cameraPermission": "Tontine Pro a besoin de l'appareil photo pour votre pièce d'identité et votre selfie." }]
     ],
     "experiments": {
