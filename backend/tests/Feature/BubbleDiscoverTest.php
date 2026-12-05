@@ -70,8 +70,10 @@ class BubbleDiscoverTest extends TestCase
         $this->assertSame(2, $res->json('trending.0.free_positions'));
         $this->assertTrue($res->json('trending.0.can_join'));
 
-        $ids = collect($res->json('new'))->merge($res->json('trending'))->pluck('id');
-        $this->assertFalse($ids->contains($cancelled) || $ids->contains($started) || $ids->contains($old));
+        // L'ancienne bulle ouverte et calme reste rejoignable, dans « open » ; jamais l'annulée ni la démarrée
+        $this->assertSame([$old], collect($res->json('open'))->pluck('id')->all());
+        $ids = collect($res->json('new'))->merge($res->json('trending'))->merge($res->json('open'))->pluck('id');
+        $this->assertFalse($ids->contains($cancelled) || $ids->contains($started));
     }
 
     public function test_no_member_data_is_exposed_and_my_positions_are_counted(): void

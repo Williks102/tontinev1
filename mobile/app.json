@@ -8,7 +8,8 @@
     "userInterfaceStyle": "light",
     "android": {
       "package": "com.tontinepro.app",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 4
     },
     "plugins": [
       "expo-router",
