@@ -58,6 +58,25 @@ class AdminCardTest extends TestCase
         $this->assertStringNotContainsString('password', $json);
     }
 
+    public function test_stats_count_card_commission_only_once_the_card_is_withdrawn(): void
+    {
+        config(['tontine.card.early_withdrawal' => true]);
+
+        $done = $this->card('Terminée', 3);   // 3 cotisations de 1 000 : la plateforme retient 1 000
+        $this->card('En cours', 2);           // active : aucune commission encore
+
+        $this->as($this->admin)->getJson('/api/admin/stats')->assertOk()
+            ->assertJsonPath('card_fees_collected', 0)
+            ->assertJsonPath('fees_collected_total', 0);
+
+        app(CardService::class)->withdraw($this->user, $done->id);
+
+        $this->as($this->admin)->getJson('/api/admin/stats')->assertOk()
+            ->assertJsonPath('card_fees_collected', 1_000)
+            ->assertJsonPath('bubble_fees_collected', 0)
+            ->assertJsonPath('fees_collected_total', 1_000);
+    }
+
     public function test_filter_and_search(): void
     {
         $this->card('Projet moto');

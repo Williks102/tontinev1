@@ -16,6 +16,10 @@ class AdminStatsController extends Controller
 {
     public function show(): JsonResponse
     {
+        // Commissions encaissées : bulles (à chaque cotisation payée) et cartes (retenue au retrait, cartes terminées seulement)
+        $bubbleFees = (int) CycleContribution::query()->whereIn('status', ['paid', 'paid_late'])->sum('fee_amount');
+        $cardFees = (int) SavingsCard::query()->where('status', SavingsCard::COMPLETED)->sum('commission_amount');
+
         return response()->json([
             'users' => User::query()->count(),
             'wallet_total' => (int) User::query()->sum('balance'),
@@ -25,14 +29,15 @@ class AdminStatsController extends Controller
             'pending_withdrawals' => Withdrawal::query()->where('status', 'pending')->count(),
             'approved_withdrawals' => Withdrawal::query()->where('status', 'approved')->count(),
             'withdrawals_in_progress_amount' => (int) Withdrawal::query()->whereIn('status', ['pending', 'approved'])->sum('amount'),
-            // Commissions des bulles encaissées (les cartes retiennent la leur au retrait)
             // Recharges : seules celles confirmées par webhook (crédit effectif) comptent dans les montants
             'deposits_today_amount' => (int) Deposit::query()->where('status', Deposit::SUCCEEDED)->where('credited_at', '>=', now()->startOfDay())->sum('amount'),
             'deposits_total_amount' => (int) Deposit::query()->where('status', Deposit::SUCCEEDED)->sum('amount'),
             'deposits_pending' => Deposit::query()->where('status', Deposit::PENDING)->count(),
             'deposits_review' => Deposit::query()->where('status', Deposit::REVIEW)->count(),
             'new_users_7d' => User::query()->where('created_at', '>=', now()->subDays(7))->count(),
-            'bubble_fees_collected' => (int) CycleContribution::query()->whereIn('status', ['paid', 'paid_late'])->sum('fee_amount'),
+            'bubble_fees_collected' => $bubbleFees,
+            'card_fees_collected' => $cardFees,
+            'fees_collected_total' => $bubbleFees + $cardFees,
         ]);
     }
 
