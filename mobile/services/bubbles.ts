@@ -1,7 +1,9 @@
 import { api } from './api';
-import type { Bubble, BubbleWithBalance } from '@/lib/types';
+import type { Bubble, BubbleDiscover, BubbleWithBalance } from '@/lib/types';
 
 export const fetchBubbles = async (): Promise<Bubble[]> => (await api<{ data: Bubble[] }>('/bubbles')).data;
+
+export const fetchBubbleDiscover = () => api<BubbleDiscover>('/bubbles/discover');
 
 export const fetchBubble = (id: string) => api<Bubble>(`/bubbles/${id}`);
 
