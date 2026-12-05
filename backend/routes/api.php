@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\AdminSupportController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminIdentityController;
 use App\Http\Controllers\BubbleController;
+use App\Http\Controllers\BubbleDiscoverController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\Admin\AdminCardController;
 use App\Http\Controllers\Admin\AdminDepositController;
@@ -78,6 +79,7 @@ Route::middleware(['auth:sanctum', 'not.banned'])->group(function () {
 
     // Bulle collective
     Route::get('bubbles', [BubbleController::class, 'index']);
+    Route::get('bubbles/discover', BubbleDiscoverController::class);
     Route::get('bubbles/{bubble}', [BubbleController::class, 'show'])->whereUuid('bubble');
     Route::post('bubbles/{bubble}/join', [BubbleController::class, 'join'])->whereUuid('bubble')->middleware('throttle:20,1,bubble-join');
     Route::post('bubbles/{bubble}/leave', [BubbleController::class, 'leave'])->whereUuid('bubble')->middleware('throttle:20,1,bubble-leave');

@@ -290,3 +290,26 @@ export interface AdminInsights {
   rows: InsightRow[];
   previous: { deposits_amount: number; fees_total: number; withdrawals_paid_amount: number; new_users: number };
 }
+
+/** Bulle ouverte proposée sur l'accueil (vitrine) : jamais de nom ni de téléphone de membre. */
+export interface DiscoverBubble {
+  id: string;
+  name: string;
+  pot_amount: number;
+  per_position_amount: number;
+  period_unit: 'days' | 'month';
+  period_value: number;
+  max_positions: number;
+  filled_positions: number;
+  free_positions: number;
+  my_positions: number;
+  can_join: boolean;
+  /** Positions prises sur les 7 derniers jours. */
+  recent_joins: number;
+  created_at: string;
+}
+
+export interface BubbleDiscover {
+  new: DiscoverBubble[];
+  trending: DiscoverBubble[];
+}

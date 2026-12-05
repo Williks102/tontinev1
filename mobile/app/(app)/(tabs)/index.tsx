@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from '
 import { Text } from '@/components/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BubbleTeaser } from '@/components/bubble/BubbleTeaser';
 import { CardProgress } from '@/components/card/CardProgress';
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -13,7 +14,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { periodLabel } from '@/lib/bubble';
 import { formatFcfa } from '@/lib/format';
 import { colors } from '@/lib/theme';
-import { fetchBubbles } from '@/services/bubbles';
+import { fetchBubbleDiscover, fetchBubbles } from '@/services/bubbles';
 import { fetchCards } from '@/services/cards';
 import { fetchWallet } from '@/services/wallet';
 
@@ -32,6 +33,7 @@ export default function Home() {
   const wallet = useQuery({ queryKey: ['wallet'], queryFn: fetchWallet });
   const cards = useQuery({ queryKey: ['cards'], queryFn: fetchCards });
   const bubbles = useQuery({ queryKey: ['bubbles'], queryFn: fetchBubbles });
+  const discover = useQuery({ queryKey: ['bubbles', 'discover'], queryFn: fetchBubbleDiscover });
 
   if (wallet.isPending) {
     return (
@@ -43,8 +45,12 @@ export default function Home() {
   if (wallet.isError) return <ErrorState message={wallet.error.message} onRetry={() => void wallet.refetch()} />;
 
   const activeCards = (cards.data ?? []).filter((c) => c.status === 'active').slice(0, 2);
+  const trending = discover.data?.trending ?? [];
+  const trendingIds = new Set(trending.map((b) => b.id));
+  const fresh = (discover.data?.new ?? []).filter((b) => !trendingIds.has(b.id)); // une bulle n'apparaît qu'une fois
+  const openBubble = (id: string) => router.push({ pathname: '/bubbles/[id]', params: { id } });
   const myBubbles = (bubbles.data ?? []).filter((b) => b.my_positions > 0).slice(0, 2);
-  const refreshAll = () => void Promise.all([wallet.refetch(), cards.refetch(), bubbles.refetch()]);
+  const refreshAll = () => void Promise.all([wallet.refetch(), cards.refetch(), bubbles.refetch(), discover.refetch()]);
 
   return (
     <ScrollView
@@ -133,6 +139,35 @@ export default function Home() {
             <Ionicons name="chevron-forward" size={20} color={colors.muted} />
           </View>
         </Pressable>
+      ))}
+
+      <View className="mb-3 mt-6 flex-row items-baseline justify-between">
+        <Text className="text-lg font-display text-ink">Bulles à rejoindre</Text>
+        <Pressable accessibilityRole="link" onPress={() => router.push('/bubbles')}>
+          <Text className="font-body-bold text-brand">Tout voir</Text>
+        </Pressable>
+      </View>
+      {discover.isPending ? (
+        <View className="my-4">
+          <ActivityIndicator color={colors.brand} />
+        </View>
+      ) : null}
+      {discover.isError ? (
+        <View className="rounded-2xl border border-line bg-white p-4">
+          <Text className="mb-3 text-muted">Impossible de charger les bulles.</Text>
+          <Button title="Réessayer" variant="outline" onPress={() => void discover.refetch()} />
+        </View>
+      ) : null}
+      {discover.data && trending.length === 0 && fresh.length === 0 ? (
+        <View className="rounded-2xl border border-line bg-white p-4">
+          <Text className="text-muted">Aucune bulle ouverte pour le moment. Revenez bientôt : les nouvelles bulles apparaîtront ici.</Text>
+        </View>
+      ) : null}
+      {trending.map((b) => (
+        <BubbleTeaser key={b.id} bubble={b} badge="trending" onOpen={() => openBubble(b.id)} />
+      ))}
+      {fresh.map((b) => (
+        <BubbleTeaser key={b.id} bubble={b} badge="new" onOpen={() => openBubble(b.id)} />
       ))}
 
       <Text className="mb-3 mt-4 text-lg font-display text-ink">Plus</Text>
