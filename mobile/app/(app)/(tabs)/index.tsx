@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { BalanceCard, IconBadge, Pill } from '@/components/ui/Surface';
 import { useAuth } from '@/hooks/useAuth';
+import { useSupportUnread } from '@/hooks/useSupportUnread';
 import { periodLabel } from '@/lib/bubble';
 import { formatFcfa } from '@/lib/format';
 import { colors } from '@/lib/theme';
@@ -30,6 +31,7 @@ export default function Home() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const supportUnread = useSupportUnread();
   const wallet = useQuery({ queryKey: ['wallet'], queryFn: fetchWallet });
   const cards = useQuery({ queryKey: ['cards'], queryFn: fetchCards });
   const bubbles = useQuery({ queryKey: ['bubbles'], queryFn: fetchBubbles });
@@ -60,21 +62,35 @@ export default function Home() {
       contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: 32, paddingHorizontal: 20 }}
       refreshControl={<RefreshControl refreshing={wallet.isRefetching} onRefresh={refreshAll} tintColor={colors.brand} />}
     >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Mon profil, ${user?.full_name ?? ''}`}
-        onPress={() => router.push('/profile')}
-        className="mb-5 min-h-[44px] flex-row items-center"
-      >
-        <View className="h-11 w-11 items-center justify-center rounded-full bg-brand">
-          <Text className="font-display text-white">{initials(user?.full_name ?? '')}</Text>
-        </View>
-        <View className="ml-3 flex-1">
-          <Text className="text-sm text-muted">Bonjour,</Text>
-          <Text className="text-lg font-display text-ink">{user?.full_name}</Text>
-        </View>
-        <Ionicons name="chevron-forward" size={20} color={colors.muted} />
-      </Pressable>
+      <View className="mb-5 flex-row items-center">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Mon profil, ${user?.full_name ?? ''}`}
+          onPress={() => router.push('/profile')}
+          className="min-h-[44px] flex-1 flex-row items-center"
+        >
+          <View className="h-11 w-11 items-center justify-center rounded-full bg-brand">
+            <Text className="font-display text-white">{initials(user?.full_name ?? '')}</Text>
+          </View>
+          <View className="ml-3 flex-1">
+            <Text className="text-sm text-muted">Bonjour,</Text>
+            <Text className="text-lg font-display text-ink">{user?.full_name}</Text>
+          </View>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={supportUnread > 0 ? `Messages du support : ${supportUnread} non lu${supportUnread > 1 ? 's' : ''}` : 'Messages du support : rien de nouveau'}
+          onPress={() => router.push('/support')}
+          className="h-11 w-11 items-center justify-center rounded-full border border-line bg-white active:bg-brand-soft"
+        >
+          <Ionicons name={supportUnread > 0 ? 'notifications' : 'notifications-outline'} size={22} color={colors.brand} />
+          {supportUnread > 0 ? (
+            <View className="absolute -right-1 -top-1 min-w-[20px] items-center rounded-full bg-danger px-1">
+              <Text className="text-xs font-body-bold text-white">{supportUnread}</Text>
+            </View>
+          ) : null}
+        </Pressable>
+      </View>
 
       <BalanceCard label="Solde disponible">
         <Text className="mt-1 text-4xl font-display text-white">{formatFcfa(wallet.data.balance)}</Text>
