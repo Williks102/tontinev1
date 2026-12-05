@@ -9,7 +9,7 @@ import { BubbleTeaser } from '@/components/bubble/BubbleTeaser';
 import { CardProgress } from '@/components/card/CardProgress';
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
-import { BalanceCard, IconBadge, NavRow, Pill } from '@/components/ui/Surface';
+import { BalanceCard, IconBadge, Pill } from '@/components/ui/Surface';
 import { useAuth } from '@/hooks/useAuth';
 import { periodLabel } from '@/lib/bubble';
 import { formatFcfa } from '@/lib/format';
@@ -29,7 +29,7 @@ const initials = (name: string) =>
 export default function Home() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const wallet = useQuery({ queryKey: ['wallet'], queryFn: fetchWallet });
   const cards = useQuery({ queryKey: ['cards'], queryFn: fetchCards });
   const bubbles = useQuery({ queryKey: ['bubbles'], queryFn: fetchBubbles });
@@ -60,15 +60,21 @@ export default function Home() {
       contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: 32, paddingHorizontal: 20 }}
       refreshControl={<RefreshControl refreshing={wallet.isRefetching} onRefresh={refreshAll} tintColor={colors.brand} />}
     >
-      <View className="mb-5 flex-row items-center">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Mon profil, ${user?.full_name ?? ''}`}
+        onPress={() => router.push('/profile')}
+        className="mb-5 min-h-[44px] flex-row items-center"
+      >
         <View className="h-11 w-11 items-center justify-center rounded-full bg-brand">
           <Text className="font-display text-white">{initials(user?.full_name ?? '')}</Text>
         </View>
-        <View className="ml-3">
+        <View className="ml-3 flex-1">
           <Text className="text-sm text-muted">Bonjour,</Text>
           <Text className="text-lg font-display text-ink">{user?.full_name}</Text>
         </View>
-      </View>
+        <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+      </Pressable>
 
       <BalanceCard label="Solde disponible">
         <Text className="mt-1 text-4xl font-display text-white">{formatFcfa(wallet.data.balance)}</Text>
@@ -174,22 +180,6 @@ export default function Home() {
       {others.map((b) => (
         <BubbleTeaser key={b.id} bubble={b} badge="open" onOpen={() => openBubble(b.id)} />
       ))}
-
-      <Text className="mb-3 mt-4 text-lg font-display text-ink">Plus</Text>
-      <NavRow icon="gift-outline" tone="gold" title="Parrainage" subtitle="Invitez vos proches" onPress={() => router.push('/referral')} />
-      {user?.identity_status !== 'verified' ? (
-        <NavRow
-          icon="shield-checkmark-outline"
-          title={user?.identity_status === 'pending' ? 'Identité en cours d\'examen' : 'Vérifier mon identité'}
-          onPress={() => router.push('/identity')}
-        />
-      ) : null}
-      {user && !user.phone_verified ? <NavRow icon="call-outline" title="Vérifier mon numéro" onPress={() => router.push('/verify-phone')} /> : null}
-      <NavRow icon="chatbubbles-outline" title="Support" onPress={() => router.push('/support')} />
-
-      <View className="mt-4">
-        <Button title="Se déconnecter" variant="outline" onPress={() => void signOut()} />
-      </View>
     </ScrollView>
   );
 }
