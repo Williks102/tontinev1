@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 
@@ -14,6 +14,13 @@ export default function AdminThread() {
   const queryClient = useQueryClient();
   const [text, setText] = useState('');
   const thread = useQuery({ queryKey: ['admin', 'support', id], queryFn: () => fetchAdminThread(id) });
+
+  // Ouvrir la conversation marque les messages comme lus : on actualise la liste et la pastille
+  useEffect(() => {
+    if (!thread.isSuccess) return;
+    void queryClient.invalidateQueries({ queryKey: ['admin', 'support'], exact: true });
+    void queryClient.invalidateQueries({ queryKey: ['admin', 'support', 'unread'] });
+  }, [thread.isSuccess, thread.dataUpdatedAt, queryClient]);
 
   const reply = useMutation({
     mutationFn: () => replyAdminSupport(id, text.trim()),

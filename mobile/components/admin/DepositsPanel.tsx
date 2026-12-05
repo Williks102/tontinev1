@@ -27,7 +27,7 @@ const STATUS: Record<AdminDeposit['status'], { label: string; tone: Tone }> = {
   review: { label: 'À vérifier', tone: 'gold' },
 };
 
-export default function AdminDeposits() {
+export function DepositsPanel() {
   const [status, setStatus] = useState('');
   const deposits = useInfiniteQuery({
     queryKey: ['admin', 'deposits', status],

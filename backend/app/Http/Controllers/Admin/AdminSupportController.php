@@ -27,6 +27,14 @@ class AdminSupportController extends Controller
         ]));
     }
 
+    /** Pastille du menu : messages de clients pas encore lus et nombre de conversations concernées. Lecture seule. */
+    public function unread(): JsonResponse
+    {
+        $q = SupportMessage::query()->where('is_admin', false)->whereNull('read_at');
+
+        return response()->json(['messages' => (clone $q)->count(), 'conversations' => (clone $q)->distinct()->count('user_id')]);
+    }
+
     public function show(string $user): JsonResponse
     {
         User::query()->findOrFail($user);

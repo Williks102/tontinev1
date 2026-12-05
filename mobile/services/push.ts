@@ -54,8 +54,10 @@ export async function unregisterPush(): Promise<void> {
 }
 
 /** Écran à ouvrir quand on touche une notification, d'après les données envoyées par le serveur. */
-export function routeForNotification(data: Record<string, unknown> | undefined): { pathname: string; params?: Record<string, string> } | null {
+export function routeForNotification(data: Record<string, unknown> | undefined, isAdmin = false): { pathname: string; params?: Record<string, string> } | null {
   if (!data) return null;
+  // Un administrateur n'a que l'espace admin : ses notifications mènent à ses messages
+  if (isAdmin) return data.admin_support ? { pathname: '/admin/messages' } : null;
   if (typeof data.bubble_id === 'string') return { pathname: '/bubbles/[id]', params: { id: data.bubble_id } };
   if (typeof data.card_id === 'string') return { pathname: '/cards/[id]', params: { id: data.card_id } };
   if (data.support) return { pathname: '/support' };

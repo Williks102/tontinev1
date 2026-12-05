@@ -93,6 +93,7 @@ Route::middleware(['auth:sanctum', 'not.banned'])->group(function () {
         Route::post('identity/{identity}/approve', [AdminIdentityController::class, 'approve'])->whereUuid('identity');
         Route::post('identity/{identity}/reject', [AdminIdentityController::class, 'reject'])->whereUuid('identity');
         Route::get('support', [AdminSupportController::class, 'index']);
+        Route::get('support/unread', [AdminSupportController::class, 'unread']);
         Route::get('support/{user}', [AdminSupportController::class, 'show'])->whereUuid('user');
         Route::post('support/{user}', [AdminSupportController::class, 'reply'])->whereUuid('user')->middleware('throttle:60,1,admin-support-reply');
         Route::get('stats', [AdminStatsController::class, 'show']);
