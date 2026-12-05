@@ -11,6 +11,7 @@ use App\Models\SupportMessage;
 use App\Models\User;
 use App\Models\WalletTransaction;
 use App\Services\DepositService;
+use App\Services\PushNotifier;
 use App\Services\ReferralService;
 use App\Services\SettingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -428,6 +429,38 @@ class Sprint5Test extends TestCase
     }
 
     // ================= Support =================
+
+    public function test_admin_unread_badge_counts_unread_client_messages_per_conversation(): void
+    {
+        $a = User::factory()->create();
+        $b = User::factory()->create();
+        $this->as($this->admin)->getJson('/api/admin/support/unread')->assertOk()->assertExactJson(['messages' => 0, 'conversations' => 0]);
+
+        $this->as($a)->postJson('/api/support', ['content' => 'Bonjour'])->assertCreated();
+        $this->as($a)->postJson('/api/support', ['content' => 'Toujours là ?'])->assertCreated();
+        $this->as($b)->postJson('/api/support', ['content' => 'Aide'])->assertCreated();
+        $this->as($this->admin)->getJson('/api/admin/support/unread')->assertOk()->assertExactJson(['messages' => 3, 'conversations' => 2]);
+
+        $this->as($this->admin)->postJson("/api/admin/support/{$a->id}", ['content' => 'Réponse'])->assertCreated(); // répondre ne lit pas
+        $this->as($this->admin)->getJson("/api/admin/support/{$a->id}")->assertOk();                                  // ouvrir la conversation la lit
+        $this->as($this->admin)->getJson('/api/admin/support/unread')->assertExactJson(['messages' => 1, 'conversations' => 1]);
+
+        $this->as($a)->getJson('/api/admin/support/unread')->assertForbidden();
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/admin/support/unread')->assertUnauthorized();
+    }
+
+    public function test_admins_are_notified_once_per_waiting_conversation(): void
+    {
+        User::factory()->admin()->create(); // second administrateur
+        $u = User::factory()->create(['full_name' => 'Awa Koné']);
+
+        $this->mock(PushNotifier::class, fn ($m) => $m->shouldReceive('dispatchTo')->twice()
+            ->withArgs(fn ($id, $title, $body, $data) => $title === 'Nouveau message client' && str_contains($body, 'Awa Koné') && $data === ['admin_support' => '1']));
+
+        $this->as($u)->postJson('/api/support', ['content' => 'Premier message'])->assertCreated();
+        $this->as($u)->postJson('/api/support', ['content' => 'Deuxième, pas de nouvelle alerte'])->assertCreated();
+    }
 
     public function test_support_conversation_between_user_and_admin(): void
     {

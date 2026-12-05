@@ -52,6 +52,7 @@ export const rejectIdentity = (id: string, reason: string) =>
   api<{ status: string }>(`/admin/identity/${id}/reject`, { method: 'POST', body: { reason } });
 
 export const fetchAdminSupport = () => api<AdminSupportThread[]>('/admin/support');
+export const fetchAdminSupportUnread = () => api<{ messages: number; conversations: number }>('/admin/support/unread');
 export const fetchAdminThread = (userId: string) => api<SupportMessage[]>(`/admin/support/${userId}`);
 export const replyAdminSupport = (userId: string, content: string) =>
   api<{ id: string }>(`/admin/support/${userId}`, { method: 'POST', body: { content } });

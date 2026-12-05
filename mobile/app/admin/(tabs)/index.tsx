@@ -7,6 +7,7 @@ import { Text } from '@/components/ui/Text';
 
 import { ErrorState } from '@/components/ui/ErrorState';
 import { BalanceCard, Chip, NavRow } from '@/components/ui/Surface';
+import { useAdminUnread } from '@/hooks/useAdminUnread';
 import { useAuth } from '@/hooks/useAuth';
 import { formatFcfa } from '@/lib/format';
 import { colors } from '@/lib/theme';
@@ -87,6 +88,7 @@ function PeriodCard({ onOpen }: { onOpen: () => void }) {
 export default function AdminDashboard() {
   const router = useRouter();
   const { user } = useAuth();
+  const unread = useAdminUnread();
   const stats = useQuery({
     queryKey: ['admin', 'stats'],
     queryFn: fetchAdminStats,
@@ -103,7 +105,7 @@ export default function AdminDashboard() {
 
   const s = stats.data;
   const withdrawalsTodo = s.pending_withdrawals + s.approved_withdrawals;
-  const nothingToDo = withdrawalsTodo === 0 && s.deposits_review === 0;
+  const nothingToDo = withdrawalsTodo === 0 && s.deposits_review === 0 && unread.conversations === 0;
 
   return (
     <ScrollView
@@ -111,18 +113,42 @@ export default function AdminDashboard() {
       contentContainerClassName="p-5 pb-10"
       refreshControl={<RefreshControl refreshing={stats.isRefetching} onRefresh={() => void stats.refetch()} tintColor={colors.brand} />}
     >
-      <Text className="mb-4 text-base text-muted">
-        Bonjour <Text className="font-body-bold text-ink">{user?.full_name}</Text>, voici l'activité de la plateforme.
-      </Text>
+      <View className="mb-4 flex-row items-center justify-between">
+        <Text className="mr-3 flex-1 text-base text-muted">
+          Bonjour <Text className="font-body-bold text-ink">{user?.full_name}</Text>, voici l'activité de la plateforme.
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={unread.conversations > 0 ? `Messages : ${unread.conversations} conversation${unread.conversations > 1 ? 's' : ''} avec un message non lu` : 'Messages : rien de nouveau'}
+          onPress={() => router.push('/admin/messages')}
+          className="h-11 w-11 items-center justify-center rounded-full border border-line bg-white active:bg-brand-soft"
+        >
+          <Ionicons name={unread.conversations > 0 ? 'notifications' : 'notifications-outline'} size={22} color={colors.brand} />
+          {unread.conversations > 0 ? (
+            <View className="absolute -right-1 -top-1 min-w-[20px] items-center rounded-full bg-danger px-1">
+              <Text className="text-xs font-body-bold text-white">{unread.conversations}</Text>
+            </View>
+          ) : null}
+        </Pressable>
+      </View>
 
-      <PeriodCard onOpen={() => router.push('/admin/deposits')} />
+      <PeriodCard onOpen={() => router.push({ pathname: '/admin/payments', params: { view: 'deposits' } })} />
 
       <Text className="mb-3 mt-6 text-lg font-display text-ink">À traiter</Text>
       {nothingToDo ? (
         <View className="rounded-2xl bg-brand-soft p-4">
           <Text className="font-body-bold text-brand">Tout est à jour</Text>
-          <Text className="mt-1 text-muted">Aucun retrait ni aucune recharge en attente de votre décision.</Text>
+          <Text className="mt-1 text-muted">Aucun retrait, aucune recharge ni aucun message en attente.</Text>
         </View>
+      ) : null}
+      {unread.conversations > 0 ? (
+        <NavRow
+          icon="chatbubbles-outline"
+          tone="gold"
+          title={`${unread.conversations} conversation${unread.conversations > 1 ? 's' : ''} avec un message non lu`}
+          subtitle={`${unread.messages} message${unread.messages > 1 ? 's' : ''} de clients à lire`}
+          onPress={() => router.push('/admin/messages')}
+        />
       ) : null}
       {withdrawalsTodo > 0 ? (
         <NavRow
@@ -130,7 +156,7 @@ export default function AdminDashboard() {
           tone="gold"
           title={`${withdrawalsTodo} retrait${withdrawalsTodo > 1 ? 's' : ''} à traiter`}
           subtitle={formatFcfa(s.withdrawals_in_progress_amount)}
-          onPress={() => router.push('/admin/withdrawals')}
+          onPress={() => router.push({ pathname: '/admin/payments', params: { view: 'withdrawals' } })}
         />
       ) : null}
       {s.deposits_review > 0 ? (
@@ -139,14 +165,14 @@ export default function AdminDashboard() {
           tone="gold"
           title={`${s.deposits_review} recharge${s.deposits_review > 1 ? 's' : ''} à vérifier`}
           subtitle="Montant payé différent du montant demandé"
-          onPress={() => router.push('/admin/deposits')}
+          onPress={() => router.push({ pathname: '/admin/payments', params: { view: 'deposits' } })}
         />
       ) : null}
       {s.deposits_pending > 0 ? (
         <NavRow
           icon="time-outline"
           title={`${s.deposits_pending} recharge${s.deposits_pending > 1 ? 's' : ''} en attente de paiement`}
-          onPress={() => router.push('/admin/deposits')}
+          onPress={() => router.push({ pathname: '/admin/payments', params: { view: 'deposits' } })}
         />
       ) : null}
 

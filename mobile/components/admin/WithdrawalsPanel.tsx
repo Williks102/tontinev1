@@ -76,7 +76,7 @@ function Row({ w, onChanged }: { w: Withdrawal; onChanged: () => Promise<void> }
   );
 }
 
-export default function AdminWithdrawals() {
+export function WithdrawalsPanel() {
   const queryClient = useQueryClient();
   const list = useQuery({ queryKey: ['admin', 'withdrawals'], queryFn: () => fetchAdminWithdrawals() });
   const changed = async () => {

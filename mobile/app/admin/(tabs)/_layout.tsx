@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 
+import { useAdminUnread } from '@/hooks/useAdminUnread';
 import { colors, fonts } from '@/lib/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -15,6 +16,8 @@ const tab = (title: string, active: IconName, idle: IconName) => ({
 });
 
 export default function AdminTabs() {
+  const unread = useAdminUnread();
+
   return (
     <Tabs
       screenOptions={{
@@ -29,9 +32,17 @@ export default function AdminTabs() {
       }}
     >
       <Tabs.Screen name="index" options={{ ...tab('Tableau de bord', 'speedometer', 'speedometer-outline'), title: 'Tableau de bord', tabBarLabel: 'Bord' }} />
-      <Tabs.Screen name="withdrawals" options={{ ...tab('Retraits', 'arrow-up-circle', 'arrow-up-circle-outline') }} />
-      <Tabs.Screen name="deposits" options={{ ...tab('Recharges', 'arrow-down-circle', 'arrow-down-circle-outline') }} />
+      <Tabs.Screen name="payments" options={{ ...tab('Paiements', 'swap-vertical', 'swap-vertical-outline'), title: 'Paiements' }} />
       <Tabs.Screen name="epargnes" options={{ ...tab('Épargnes', 'wallet', 'wallet-outline'), title: 'Épargnes' }} />
+      <Tabs.Screen
+        name="messages"
+        options={{
+          ...tab('Messages', 'chatbubbles', 'chatbubbles-outline'),
+          tabBarBadge: unread.conversations > 0 ? unread.conversations : undefined,
+          tabBarBadgeStyle: { backgroundColor: colors.danger, color: colors.white, fontFamily: fonts.bodyBold },
+          tabBarAccessibilityLabel: unread.conversations > 0 ? `Messages, ${unread.conversations} conversation${unread.conversations > 1 ? 's' : ''} avec un message non lu` : 'Messages',
+        }}
+      />
       <Tabs.Screen name="more" options={{ ...tab('Plus', 'ellipsis-horizontal-circle', 'ellipsis-horizontal-circle-outline') }} />
     </Tabs>
   );
