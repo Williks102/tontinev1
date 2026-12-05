@@ -15,6 +15,7 @@ export default function AdminLayout() {
       }}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="insights" options={{ title: 'Statistiques' }} />
       <Stack.Screen name="identity" options={{ title: 'Identités à vérifier' }} />
       <Stack.Screen name="settings" options={{ title: 'Barème de parrainage' }} />
       <Stack.Screen name="cards/[id]" options={{ title: 'Carte' }} />

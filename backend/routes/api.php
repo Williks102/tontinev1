@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminBubbleController;
+use App\Http\Controllers\Admin\AdminInsightsController;
 use App\Http\Controllers\Admin\AdminStatsController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminWithdrawalController;
@@ -93,6 +94,7 @@ Route::middleware(['auth:sanctum', 'not.banned'])->group(function () {
         Route::get('support/{user}', [AdminSupportController::class, 'show'])->whereUuid('user');
         Route::post('support/{user}', [AdminSupportController::class, 'reply'])->whereUuid('user')->middleware('throttle:60,1,admin-support-reply');
         Route::get('stats', [AdminStatsController::class, 'show']);
+        Route::get('insights', [AdminInsightsController::class, 'show']);
         Route::get('audit', [AdminStatsController::class, 'audit']);
         Route::get('users', [AdminUserController::class, 'index']);
         Route::post('users/{user}/ban', [AdminUserController::class, 'ban'])->whereUuid('user');
