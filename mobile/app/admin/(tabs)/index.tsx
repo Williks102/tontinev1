@@ -110,6 +110,7 @@ export default function AdminDashboard() {
       ) : null}
 
       <Text className="mb-3 mt-6 text-lg font-display text-ink">Activité</Text>
+      <NavRow icon="stats-chart-outline" title="Statistiques par jour" subtitle="Recharges, commissions, retraits, nouveaux clients" onPress={() => router.push('/admin/insights')} />
       <View className="flex-row flex-wrap justify-between">
         <Stat label="Utilisateurs" value={String(s.users)} hint={`+${s.new_users_7d} en 7 jours`} onPress={() => router.push('/admin/users')} />
         <Stat label="Soldes des portefeuilles" value={formatFcfa(s.wallet_total)} onPress={() => router.push('/admin/users')} />

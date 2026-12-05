@@ -1,7 +1,9 @@
 import { api } from './api';
-import type { AdminBubble, AdminCard, AdminDeposit, AdminStats, AdminUser, AuditEntry, Withdrawal } from '@/lib/types';
+import type { AdminBubble, AdminInsights, AdminCard, AdminDeposit, AdminStats, AdminUser, AuditEntry, Withdrawal } from '@/lib/types';
 
 export const fetchAdminStats = () => api<AdminStats>('/admin/stats');
+
+export const fetchAdminInsights = (days: number) => api<AdminInsights>(`/admin/insights?days=${days}`);
 
 export const fetchAdminWithdrawals = async (status?: string): Promise<Withdrawal[]> =>
   (await api<{ data: Withdrawal[] }>(`/admin/withdrawals${status ? `?status=${status}` : ''}`)).data;

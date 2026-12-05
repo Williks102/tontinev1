@@ -268,3 +268,22 @@ export interface AdminSupportThread {
   unread: number;
   last_at: string;
 }
+
+export interface InsightRow {
+  date: string; // AAAA-MM-JJ
+  deposits_amount: number;
+  deposits_count: number;
+  card_fees: number;
+  bubble_fees: number;
+  fees_total: number;
+  withdrawals_paid_amount: number;
+  new_users: number;
+}
+
+export interface AdminInsights {
+  days: 7 | 30 | 90;
+  from: string;
+  to: string;
+  rows: InsightRow[];
+  previous: { deposits_amount: number; fees_total: number; withdrawals_paid_amount: number; new_users: number };
+}
