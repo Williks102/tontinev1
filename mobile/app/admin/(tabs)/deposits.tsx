@@ -1,7 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
 
+import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Chip, Pill, type Tone } from '@/components/ui/Surface';
 import { formatFcfa } from '@/lib/format';
@@ -27,7 +28,14 @@ const STATUS: Record<AdminDeposit['status'], { label: string; tone: Tone }> = {
 
 export default function AdminDeposits() {
   const [status, setStatus] = useState('');
-  const deposits = useQuery({ queryKey: ['admin', 'deposits', status], queryFn: () => fetchAdminDeposits(status || undefined) });
+  const deposits = useInfiniteQuery({
+    queryKey: ['admin', 'deposits', status],
+    queryFn: ({ pageParam }) => fetchAdminDeposits(status || undefined, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last, pages) => (last.has_more ? pages.length + 1 : undefined),
+    placeholderData: keepPreviousData,
+  });
+  const rows = deposits.data?.pages.flatMap((p) => p.data) ?? [];
 
   return (
     <View className="flex-1 bg-surface">
@@ -51,8 +59,8 @@ export default function AdminDeposits() {
           <Text className="mb-3 text-sm text-muted">
             Lecture seule : un portefeuille n'est crédité qu'après confirmation signée du prestataire de paiement.
           </Text>
-          {deposits.data.length === 0 ? <Text className="mt-6 text-center text-muted">Aucune recharge.</Text> : null}
-          {deposits.data.map((d) => (
+          {rows.length === 0 ? <Text className="mt-6 text-center text-muted">Aucune recharge pour ce filtre. Choisissez « Toutes » pour tout voir.</Text> : null}
+          {rows.map((d) => (
             <View key={d.id} className="mb-3 rounded-2xl border border-line bg-white p-4">
               <View className="flex-row items-center justify-between">
                 <Text className="text-lg font-extrabold text-ink">{formatFcfa(d.amount)}</Text>
@@ -65,6 +73,7 @@ export default function AdminDeposits() {
               {d.failure_reason ? <Text className="mt-1 text-sm text-danger">{d.failure_reason}</Text> : null}
             </View>
           ))}
+          {deposits.hasNextPage ? <Button title="Voir plus" variant="outline" onPress={() => void deposits.fetchNextPage()} loading={deposits.isFetchingNextPage} /> : null}
         </ScrollView>
       )}
     </View>

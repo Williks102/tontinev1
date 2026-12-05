@@ -14,10 +14,13 @@ use Illuminate\Http\Request;
  */
 class AdminCardController extends Controller
 {
+    private const PER_PAGE = 30;
+
     public function index(Request $request): JsonResponse
     {
         $status = $request->query('status');
         $q = trim((string) $request->query('q', ''));
+        $page = max(1, (int) $request->query('page', 1));
         $like = '%'.addcslashes($q, '%_\\').'%';
 
         $cards = $this->progress(SavingsCard::query()->with('user:id,full_name'))
@@ -25,11 +28,13 @@ class AdminCardController extends Controller
             ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w
                 ->where('title', 'ilike', $like)
                 ->orWhereHas('user', fn ($u) => $u->where('full_name', 'ilike', $like))))
-            ->orderByDesc('created_at')
-            ->limit(100)->get();
+            ->orderByDesc('created_at')->orderByDesc('id')
+            ->offset(($page - 1) * self::PER_PAGE)->limit(self::PER_PAGE + 1)->get();
 
         return response()->json([
-            'data' => $cards->map(fn (SavingsCard $c) => $this->row($c, $request)),
+            'data' => $cards->take(self::PER_PAGE)->map(fn (SavingsCard $c) => $this->row($c, $request))->values(),
+            // Page suivante disponible : le client affiche « Voir plus » au lieu de laisser croire que la liste est complète
+            'has_more' => $cards->count() > self::PER_PAGE,
             // Totaux de la plateforme, indépendants du filtre
             'counts' => [
                 'active' => SavingsCard::query()->where('status', SavingsCard::ACTIVE)->count(),

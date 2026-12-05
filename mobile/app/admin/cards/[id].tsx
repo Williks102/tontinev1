@@ -46,7 +46,7 @@ export default function AdminCardDetail() {
             <Text className="text-sm text-white/85">{c.user.full_name ?? 'Client supprimé'}</Text>
             <Text className="text-2xl font-extrabold text-white">{c.title}</Text>
           </View>
-          {done ? <Pill tone="success">Terminée</Pill> : c.days_behind >= 2 ? <Pill tone="gold">{c.days_behind} j de retard</Pill> : <Pill tone="gold">En cours</Pill>}
+          {done ? <Pill tone="success">Terminée</Pill> : c.days_behind >= 2 ? <Pill tone="gold">{c.days_behind} j de retard</Pill> : <Pill>En cours</Pill>}
         </View>
         <Text className="mt-4 text-3xl font-extrabold text-white">{formatFcfa(c.paid_total)}</Text>
         <Text className="text-sm text-white/85">
@@ -61,9 +61,12 @@ export default function AdminCardDetail() {
       <View className="mt-4 rounded-2xl border border-line bg-white px-4 py-2">
         <Line label="Créée le" value={new Date(c.created_at).toLocaleDateString('fr-FR')} />
         {c.completed_at ? <Line label="Clôturée le" value={new Date(c.completed_at).toLocaleDateString('fr-FR')} /> : null}
-        <Line label={done ? 'Commission retenue' : 'Commission si retrait maintenant'} value={formatFcfa(c.commission ?? 0)} />
-        <Line label={done ? 'Somme versée' : 'Somme versée si retrait maintenant'} value={formatFcfa(c.payout ?? 0)} />
+        <Line label={done ? 'Commission retenue' : 'Commission (simulation)'} value={formatFcfa(c.commission ?? 0)} />
+        <Line label={done ? 'Somme versée' : 'Somme à verser (simulation)'} value={formatFcfa(c.payout ?? 0)} />
       </View>
+      {!done && !c.can_withdraw ? (
+        <Text className="mt-3 text-center text-sm text-muted">Le client ne peut pas encore retirer cette carte : les montants ci-dessus ne sont qu'une simulation.</Text>
+      ) : null}
       <Text className="mt-3 text-center text-sm text-muted">Lecture seule : seul le client cotise ou retire sa carte.</Text>
     </ScrollView>
   );

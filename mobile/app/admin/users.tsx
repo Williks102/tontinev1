@@ -1,10 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Pill } from '@/components/ui/Surface';
+import { useDebounced } from '@/hooks/useDebounced';
 import { formatFcfa } from '@/lib/format';
 import { colors } from '@/lib/theme';
 import type { AdminUser } from '@/lib/types';
@@ -48,8 +49,8 @@ function Row({ u, onChanged }: { u: AdminUser; onChanged: () => Promise<void> })
 export default function AdminUsers() {
   const queryClient = useQueryClient();
   const [q, setQ] = useState('');
-  const term = q.trim();
-  const users = useQuery({ queryKey: ['admin', 'users', term], queryFn: () => fetchAdminUsers(term) });
+  const term = useDebounced(q.trim());
+  const users = useQuery({ queryKey: ['admin', 'users', term], queryFn: () => fetchAdminUsers(term), placeholderData: keepPreviousData });
 
   return (
     <View className="flex-1 bg-surface">
@@ -71,7 +72,7 @@ export default function AdminUsers() {
         <ErrorState message={users.error.message} onRetry={() => void users.refetch()} />
       ) : (
         <ScrollView contentContainerClassName="p-5 pb-10" keyboardShouldPersistTaps="handled">
-          {users.data.length === 0 ? <Text className="mt-6 text-center text-muted">Aucun utilisateur.</Text> : null}
+          {users.data.length === 0 ? <Text className="mt-6 text-center text-muted">Aucun utilisateur. Modifiez le nom ou le numéro recherché.</Text> : null}
           {users.data.map((u) => (
             <Row key={u.id} u={u} onChanged={() => queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })} />
           ))}
