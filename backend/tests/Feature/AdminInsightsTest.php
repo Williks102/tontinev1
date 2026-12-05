@@ -97,9 +97,45 @@ class AdminInsightsTest extends TestCase
         $this->assertSame(8_000, $res->json('previous.deposits_amount'));
     }
 
+    public function test_month_compares_with_the_same_number_of_days_last_month(): void
+    {
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-03-31 12:00', 'Africa/Abidjan'));
+        $this->deposit(Deposit::SUCCEEDED, 10_000, '2026-03-01 09:00:00');
+        $this->deposit(Deposit::SUCCEEDED, 4_000, '2026-02-28 09:00:00');  // fin de février : comptée
+        $this->deposit(Deposit::SUCCEEDED, 6_000, '2026-02-01 09:00:00');
+        $this->deposit(Deposit::SUCCEEDED, 9_000, '2026-01-31 09:00:00');  // avant la période de comparaison
+
+        $res = $this->as($this->admin)->getJson('/api/admin/insights?period=month')->assertOk();
+
+        $res->assertJsonPath('period', 'month')->assertJsonPath('from', '2026-03-01')->assertJsonPath('to', '2026-03-31')
+            ->assertJsonPath('previous_from', '2026-02-01')->assertJsonPath('previous_to', '2026-02-28')
+            ->assertJsonCount(31, 'rows')
+            ->assertJsonPath('previous.deposits_amount', 10_000);
+        $this->assertSame(10_000, collect($res->json('rows'))->sum('deposits_amount'));
+    }
+
+    public function test_week_starts_on_monday_and_day_compares_with_yesterday(): void
+    {
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-03 15:00', 'Africa/Abidjan')); // jeudi
+        $this->deposit(Deposit::SUCCEEDED, 1_000, '2026-12-03 10:00:00');
+        $this->deposit(Deposit::SUCCEEDED, 2_000, '2026-12-01 10:00:00');  // mardi
+        $this->deposit(Deposit::SUCCEEDED, 5_000, '2026-11-29 10:00:00');  // dimanche : semaine précédente
+        $this->deposit(Deposit::SUCCEEDED, 3_000, '2026-11-25 10:00:00');  // mercredi précédent : comparé au mercredi de cette semaine
+
+        $week = $this->as($this->admin)->getJson('/api/admin/insights?period=week')->assertOk();
+        $week->assertJsonPath('from', '2026-11-30')->assertJsonCount(4, 'rows')
+            ->assertJsonPath('previous_from', '2026-11-23')->assertJsonPath('previous_to', '2026-11-26')
+            ->assertJsonPath('previous.deposits_amount', 3_000);
+        $this->assertSame(3_000, collect($week->json('rows'))->sum('deposits_amount'));
+
+        $day = $this->as($this->admin)->getJson('/api/admin/insights?period=day')->assertOk();
+        $day->assertJsonCount(1, 'rows')->assertJsonPath('previous_from', '2026-12-02')->assertJsonPath('rows.0.deposits_amount', 1_000);
+    }
+
     public function test_period_is_validated_and_route_is_admin_only(): void
     {
         $this->as($this->admin)->getJson('/api/admin/insights?days=15')->assertStatus(422);
+        $this->as($this->admin)->getJson('/api/admin/insights?period=year')->assertStatus(422);
         $this->as($this->user)->getJson('/api/admin/insights')->assertForbidden();
         $this->app['auth']->forgetGuards();
         $this->getJson('/api/admin/insights')->assertUnauthorized();

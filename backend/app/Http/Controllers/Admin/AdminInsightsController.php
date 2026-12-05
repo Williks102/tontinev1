@@ -21,15 +21,46 @@ class AdminInsightsController extends Controller
 {
     public const PERIODS = [7, 30, 90];
 
+    /** Périodes « en cours » : aujourd'hui, la semaine (lundi → aujourd'hui), le mois (1er → aujourd'hui). */
+    public const KINDS = ['day', 'week', 'month'];
+
     public function show(Request $request): JsonResponse
     {
-        $data = $request->validate(['days' => ['nullable', 'integer', 'in:'.implode(',', self::PERIODS)]]);
-        $days = (int) ($data['days'] ?? 30);
+        $data = $request->validate([
+            'days' => ['nullable', 'integer', 'in:'.implode(',', self::PERIODS)],
+            'period' => ['nullable', 'in:'.implode(',', self::KINDS)],
+        ]);
+        $kind = $data['period'] ?? null;
 
         $tz = config('app.timezone');
         $to = CarbonImmutable::now($tz)->startOfDay();
-        $from = $to->subDays($days - 1);
-        $prevFrom = $from->subDays($days);
+
+        // Période courante et période de comparaison de durée égale (même nombre de jours écoulés)
+        if ($kind === null) {
+            $days = (int) ($data['days'] ?? 30);
+            $from = $to->subDays($days - 1);
+            $prevFrom = $from->subDays($days);
+            $prevTo = $from->subDay();
+        } else {
+            $from = match ($kind) {
+                'day' => $to,
+                'week' => $to->startOfWeek(CarbonImmutable::MONDAY),
+                'month' => $to->startOfMonth(),
+            };
+            $elapsed = (int) $from->diffInDays($to) + 1;
+            $prevFrom = match ($kind) {
+                'day' => $from->subDay(),
+                'week' => $from->subWeek(),
+                'month' => $from->subMonthNoOverflow(),
+            };
+            // Jamais au-delà de la fin de la période précédente (31 mars → 28 février)
+            $prevTo = $prevFrom->addDays($elapsed - 1);
+            $prevEnd = $kind === 'month' ? $prevFrom->endOfMonth()->startOfDay() : $from->subDay();
+            if ($prevTo->greaterThan($prevEnd)) {
+                $prevTo = $prevEnd;
+            }
+            $days = $elapsed;
+        }
 
         // Série courante et période précédente (même durée) en une requête par source
         $series = [
@@ -58,12 +89,15 @@ class AdminInsightsController extends Controller
             ];
         }
 
-        $previous = fn (string $name) => (int) collect($series[$name])->filter(fn ($v, $k) => $k >= $prevFrom->toDateString() && $k < $from->toDateString())->sum();
+        $previous = fn (string $name) => (int) collect($series[$name])->filter(fn ($v, $k) => $k >= $prevFrom->toDateString() && $k <= $prevTo->toDateString())->sum();
 
         return response()->json([
+            'period' => $kind,
             'days' => $days,
             'from' => $from->toDateString(),
             'to' => $to->toDateString(),
+            'previous_from' => $prevFrom->toDateString(),
+            'previous_to' => $prevTo->toDateString(),
             'rows' => $rows,
             'previous' => [
                 'deposits_amount' => $previous('deposits'),

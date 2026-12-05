@@ -1,15 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 
 import { ErrorState } from '@/components/ui/ErrorState';
-import { BalanceCard, NavRow } from '@/components/ui/Surface';
+import { BalanceCard, Chip, NavRow } from '@/components/ui/Surface';
 import { useAuth } from '@/hooks/useAuth';
 import { formatFcfa } from '@/lib/format';
 import { colors } from '@/lib/theme';
-import { fetchAdminStats } from '@/services/admin';
+import { trend, type InsightRange } from '@/lib/insights';
+import { fetchAdminInsights, fetchAdminStats } from '@/services/admin';
 
 function Stat({ label, value, hint, wide, onPress }: { label: string; value: string; hint?: string; wide?: boolean; onPress: () => void }) {
   return (
@@ -28,6 +30,57 @@ function Stat({ label, value, hint, wide, onPress }: { label: string; value: str
       </Text>
       {hint ? <Text className="mt-0.5 text-xs text-muted">{hint}</Text> : null}
     </Pressable>
+  );
+}
+
+const DASHBOARD_PERIODS: { range: 'day' | 'week' | 'month'; chip: string; label: string }[] = [
+  { range: 'day', chip: 'Jour', label: "aujourd'hui" },
+  { range: 'week', chip: 'Semaine', label: 'cette semaine' },
+  { range: 'month', chip: 'Mois', label: 'ce mois-ci' },
+];
+
+/** Recharges et commissions de la période choisie, comparées à la période précédente de durée égale. */
+function PeriodCard({ onOpen }: { onOpen: () => void }) {
+  const [range, setRange] = useState<InsightRange>('day');
+  const period = DASHBOARD_PERIODS.find((p) => p.range === range) ?? DASHBOARD_PERIODS[0];
+  const insights = useQuery({ queryKey: ['admin', 'insights', range], queryFn: () => fetchAdminInsights(range) });
+  const rows = insights.data?.rows ?? [];
+  const deposits = rows.reduce((sum, r) => sum + r.deposits_amount, 0);
+  const fees = rows.reduce((sum, r) => sum + r.fees_total, 0);
+  const evolution = insights.data ? trend(deposits, insights.data.previous.deposits_amount, true, range) : null;
+  const value = insights.data ? formatFcfa(deposits) : insights.isError ? 'Indisponible' : '…';
+
+  return (
+    <View>
+      <View className="mb-3 flex-row flex-wrap gap-2">
+        {DASHBOARD_PERIODS.map((p) => (
+          <Chip key={p.range} label={p.chip} selected={range === p.range} onPress={() => setRange(p.range)} />
+        ))}
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Recharges confirmées ${period.label} : ${value}. ${evolution ? `${evolution.text}. ` : ''}Commissions ${period.label} : ${formatFcfa(fees)}. Ouvrir la liste des recharges`}
+        onPress={onOpen}
+      >
+        <BalanceCard label={`Recharges confirmées · ${period.label}`}>
+          <Text numberOfLines={1} adjustsFontSizeToFit className="mt-1 text-4xl font-display text-white">
+            {value}
+          </Text>
+          {evolution ? <Text className="mt-1 text-sm text-white/80">{evolution.text}</Text> : null}
+          <View className="mt-3 flex-row items-center justify-between">
+            <Text className="mr-2 flex-1 text-sm text-white/80">
+              Commissions {period.label} : {insights.data ? formatFcfa(fees) : '…'}
+            </Text>
+            <Ionicons name="chevron-forward" size={18} color={colors.white} />
+          </View>
+          {insights.isError ? (
+            <Pressable accessibilityRole="button" onPress={() => void insights.refetch()} className="mt-2 min-h-[44px] justify-center">
+              <Text className="text-sm font-body-bold text-white underline">Réessayer</Text>
+            </Pressable>
+          ) : null}
+        </BalanceCard>
+      </Pressable>
+    </View>
   );
 }
 
@@ -62,19 +115,7 @@ export default function AdminDashboard() {
         Bonjour <Text className="font-body-bold text-ink">{user?.full_name}</Text>, voici l'activité de la plateforme.
       </Text>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Recharges confirmées aujourd'hui : ${formatFcfa(s.deposits_today_amount)}. Commissions totales : ${formatFcfa(s.fees_collected_total)}. Ouvrir la liste des recharges`}
-        onPress={() => router.push('/admin/deposits')}
-      >
-        <BalanceCard label="Recharges confirmées aujourd'hui">
-          <Text className="mt-1 text-4xl font-display text-white">{formatFcfa(s.deposits_today_amount)}</Text>
-          <View className="mt-3 flex-row items-center justify-between">
-            <Text className="mr-2 flex-1 text-sm text-white/80">Commissions totales : {formatFcfa(s.fees_collected_total)}</Text>
-            <Ionicons name="chevron-forward" size={18} color={colors.white} />
-          </View>
-        </BalanceCard>
-      </Pressable>
+      <PeriodCard onOpen={() => router.push('/admin/deposits')} />
 
       <Text className="mb-3 mt-6 text-lg font-display text-ink">À traiter</Text>
       {nothingToDo ? (
@@ -110,7 +151,12 @@ export default function AdminDashboard() {
       ) : null}
 
       <Text className="mb-3 mt-6 text-lg font-display text-ink">Activité</Text>
-      <NavRow icon="stats-chart-outline" title="Statistiques par jour" subtitle="Recharges, commissions, retraits, nouveaux clients" onPress={() => router.push('/admin/insights')} />
+      <NavRow
+        icon="stats-chart-outline"
+        title="Statistiques par jour"
+        subtitle="Recharges, commissions, retraits, nouveaux clients"
+        onPress={() => router.push('/admin/insights')}
+      />
       <View className="flex-row flex-wrap justify-between">
         <Stat label="Utilisateurs" value={String(s.users)} hint={`+${s.new_users_7d} en 7 jours`} onPress={() => router.push('/admin/users')} />
         <Stat label="Soldes des portefeuilles" value={formatFcfa(s.wallet_total)} onPress={() => router.push('/admin/users')} />

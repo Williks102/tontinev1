@@ -1,9 +1,10 @@
 import { api } from './api';
+import { RANGE_PARAM, type InsightRange } from '@/lib/insights';
 import type { AdminBubble, AdminInsights, AdminCard, AdminDeposit, AdminStats, AdminUser, AuditEntry, Withdrawal } from '@/lib/types';
 
 export const fetchAdminStats = () => api<AdminStats>('/admin/stats');
 
-export const fetchAdminInsights = (days: number) => api<AdminInsights>(`/admin/insights?days=${days}`);
+export const fetchAdminInsights = (range: InsightRange) => api<AdminInsights>(`/admin/insights?${RANGE_PARAM(range)}`);
 
 export const fetchAdminWithdrawals = async (status?: string): Promise<Withdrawal[]> =>
   (await api<{ data: Withdrawal[] }>(`/admin/withdrawals${status ? `?status=${status}` : ''}`)).data;

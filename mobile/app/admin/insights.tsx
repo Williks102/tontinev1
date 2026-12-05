@@ -5,14 +5,20 @@ import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-nativ
 import { BarChart, type BarPart } from '@/components/admin/BarChart';
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
-import { Chip, Pill, type Tone } from '@/components/ui/Surface';
+import { Chip, Pill } from '@/components/ui/Surface';
 import { Text } from '@/components/ui/Text';
 import { formatFcfa } from '@/lib/format';
+import { formatDay, trend, type InsightRange } from '@/lib/insights';
 import { colors } from '@/lib/theme';
 import type { InsightRow } from '@/lib/types';
 import { fetchAdminInsights } from '@/services/admin';
 
-const PERIODS = [7, 30, 90] as const;
+const PERIODS: { range: InsightRange; label: string }[] = [
+  { range: 7, label: '7 jours' },
+  { range: 30, label: '30 jours' },
+  { range: 90, label: '90 jours' },
+  { range: 'month', label: 'Ce mois-ci' },
+];
 
 type MetricKey = 'deposits' | 'fees' | 'withdrawals' | 'users';
 
@@ -74,37 +80,18 @@ const METRICS: Metric[] = [
   },
 ];
 
-const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-
-/** « 2026-12-05 » → « 5 déc. » */
-function formatDay(date: string): string {
-  const [, m, d] = date.split('-').map(Number);
-  return `${d} ${MONTHS[m - 1]}`;
-}
-
-/** Évolution par rapport à la période précédente, toujours dite en texte. */
-function trend(current: number, previous: number, goodWhenUp: boolean | null): { text: string; tone: Tone } {
-  if (previous === 0 && current === 0) return { text: 'Stable : aucune activité', tone: 'muted' };
-  if (previous === 0) return { text: 'Nouveau : rien avant', tone: goodWhenUp === null ? 'brand' : 'success' };
-  const pct = Math.round(((current - previous) / previous) * 100);
-  if (pct === 0) return { text: 'Stable vs période précédente', tone: 'muted' };
-  const up = pct > 0;
-  const tone: Tone = goodWhenUp === null ? 'brand' : up === goodWhenUp ? 'success' : 'danger';
-  return { text: `${up ? '+' : '−'}${Math.abs(pct)} % vs période précédente`, tone };
-}
-
 const SHOWN_DAYS = 14;
 
 /** Statistiques par jour de la plateforme, en lecture seule. */
 export default function AdminInsightsScreen() {
-  const [days, setDays] = useState<number>(30);
+  const [range, setRange] = useState<InsightRange>(30);
   const [metricKey, setMetricKey] = useState<MetricKey>('deposits');
   const [showAll, setShowAll] = useState(false);
   const metric = METRICS.find((m) => m.key === metricKey) ?? METRICS[0];
 
   const insights = useQuery({
-    queryKey: ['admin', 'insights', days],
-    queryFn: () => fetchAdminInsights(days),
+    queryKey: ['admin', 'insights', range],
+    queryFn: () => fetchAdminInsights(range),
     placeholderData: keepPreviousData, // le graphique reste affiché pendant le changement de période
   });
 
@@ -112,7 +99,7 @@ export default function AdminInsightsScreen() {
   const summary = useMemo(() => {
     if (!data) return null;
     const total = data.rows.reduce((sum, r) => sum + metric.value(r), 0);
-    return { total, average: Math.round(total / data.rows.length), trend: trend(total, metric.previous(data.previous), metric.goodWhenUp) };
+    return { total, average: Math.round(total / data.rows.length), trend: trend(total, metric.previous(data.previous), metric.goodWhenUp, range) };
   }, [data, metric]);
 
   if (!data) {
@@ -138,7 +125,7 @@ export default function AdminInsightsScreen() {
     >
       <View className="flex-row flex-wrap gap-2">
         {PERIODS.map((p) => (
-          <Chip key={p} label={`${p} jours`} selected={days === p} onPress={() => setDays(p)} />
+          <Chip key={String(p.range)} label={p.label} selected={range === p.range} onPress={() => setRange(p.range)} />
         ))}
       </View>
       <View className="mt-3 flex-row flex-wrap gap-2">
@@ -159,7 +146,7 @@ export default function AdminInsightsScreen() {
         <Pill tone={summary?.trend.tone ?? 'muted'}>{summary?.trend.text ?? ''}</Pill>
       </View>
       <Text className="mt-2 text-sm text-muted">
-        Moyenne : {fmt(summary?.average ?? 0)} par jour
+        Comparé au {formatDay(data.previous_from)} – {formatDay(data.previous_to)}. Moyenne : {fmt(summary?.average ?? 0)} par jour
         {!empty ? ` · Meilleur jour : ${formatDay(best.date)} (${fmt(metric.value(best))})` : ''}
       </Text>
 
@@ -173,7 +160,7 @@ export default function AdminInsightsScreen() {
           <BarChart
             bars={data.rows.map((r) => metric.parts(r))}
             money={metric.money}
-            label={`${metric.title} par jour sur ${days} jours. Total ${fmt(summary?.total ?? 0)}.`}
+            label={`${metric.title} par jour sur ${data.rows.length} jours. Total ${fmt(summary?.total ?? 0)}.`}
           />
         )}
         {metric.key === 'fees' ? (

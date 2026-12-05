@@ -281,7 +281,10 @@ export interface InsightRow {
 }
 
 export interface AdminInsights {
-  days: 7 | 30 | 90;
+  period: 'day' | 'week' | 'month' | null;
+  days: number;
+  previous_from: string;
+  previous_to: string;
   from: string;
   to: string;
   rows: InsightRow[];
