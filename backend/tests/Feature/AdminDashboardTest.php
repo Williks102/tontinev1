@@ -78,4 +78,14 @@ class AdminDashboardTest extends TestCase
         $this->assertSame(Deposit::REVIEW, $d->fresh()->status);
         $this->assertSame(0, $this->user->fresh()->balance);
     }
+
+    public function test_deposit_list_is_paginated(): void
+    {
+        for ($i = 0; $i < 31; $i++) {
+            $this->deposit(Deposit::SUCCEEDED, 1_000 + $i, true);
+        }
+
+        $this->as($this->admin)->getJson('/api/admin/deposits')->assertOk()->assertJsonCount(30, 'data')->assertJsonPath('has_more', true);
+        $this->as($this->admin)->getJson('/api/admin/deposits?page=2')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('has_more', false);
+    }
 }

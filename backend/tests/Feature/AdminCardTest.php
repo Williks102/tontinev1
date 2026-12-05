@@ -95,4 +95,21 @@ class AdminCardTest extends TestCase
     {
         $this->as($this->admin)->getJson('/api/admin/cards/'.fake()->uuid())->assertNotFound();
     }
+
+    public function test_list_is_paginated_and_says_when_more_exist(): void
+    {
+        // Un client ne peut pas avoir plus de 10 cartes actives : on répartit sur plusieurs clients
+        $owners = User::factory()->count(4)->create();
+        for ($i = 1; $i <= 32; $i++) {
+            app(CardService::class)->create($owners[$i % 4], 'Carte '.$i, 1_000, 30);
+        }
+
+        $first = $this->as($this->admin)->getJson('/api/admin/cards')->assertOk()->assertJsonCount(30, 'data')->assertJsonPath('has_more', true);
+        $second = $this->as($this->admin)->getJson('/api/admin/cards?page=2')->assertOk()->assertJsonCount(2, 'data')->assertJsonPath('has_more', false);
+
+        // Aucune carte n'apparaît deux fois ni n'est sautée d'une page à l'autre
+        $ids = array_merge($first->json('data.*.id'), $second->json('data.*.id'));
+        $this->assertCount(32, array_unique($ids));
+        $first->assertJsonPath('counts.active', 32);
+    }
 }

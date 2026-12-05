@@ -1,11 +1,13 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { CardProgress } from '@/components/card/CardProgress';
+import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Chip, IconBadge, Pill } from '@/components/ui/Surface';
+import { useDebounced } from '@/hooks/useDebounced';
 import { formatFcfa } from '@/lib/format';
 import { colors } from '@/lib/theme';
 import { fetchAdminCards } from '@/services/admin';
@@ -21,8 +23,16 @@ export function CardsPanel() {
   const router = useRouter();
   const [status, setStatus] = useState('');
   const [q, setQ] = useState('');
-  const term = q.trim();
-  const cards = useQuery({ queryKey: ['admin', 'cards', status, term], queryFn: () => fetchAdminCards({ status, q: term }) });
+  const term = useDebounced(q.trim());
+  const cards = useInfiniteQuery({
+    queryKey: ['admin', 'cards', status, term],
+    queryFn: ({ pageParam }) => fetchAdminCards({ status, q: term }, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last, pages) => (last.has_more ? pages.length + 1 : undefined),
+    placeholderData: keepPreviousData, // la liste reste affichée pendant qu'une nouvelle recherche charge
+  });
+  const rows = cards.data?.pages.flatMap((p) => p.data) ?? [];
+  const counts = cards.data?.pages[0]?.counts;
 
   return (
     <View className="flex-1">
@@ -39,7 +49,7 @@ export function CardsPanel() {
           {FILTERS.map((f) => (
             <Chip
               key={f.key}
-              label={f.key === 'active' && cards.data ? `${f.label} (${cards.data.counts.active})` : f.key === 'completed' && cards.data ? `${f.label} (${cards.data.counts.completed})` : f.label}
+              label={f.key === 'active' && counts ? `${f.label} (${counts.active})` : f.key === 'completed' && counts ? `${f.label} (${counts.completed})` : f.label}
               selected={status === f.key}
               onPress={() => setStatus(f.key)}
             />
@@ -59,8 +69,8 @@ export function CardsPanel() {
           keyboardShouldPersistTaps="handled"
           refreshControl={<RefreshControl refreshing={cards.isRefetching} onRefresh={() => void cards.refetch()} tintColor={colors.brand} />}
         >
-          {cards.data.data.length === 0 ? <Text className="mt-6 text-center text-muted">Aucune carte ne correspond.</Text> : null}
-          {cards.data.data.map((c) => (
+          {rows.length === 0 ? <Text className="mt-6 text-center text-muted">Aucune carte ne correspond. Modifiez la recherche ou choisissez « Toutes ».</Text> : null}
+          {rows.map((c) => (
             <Pressable
               key={c.id}
               accessibilityRole="button"
@@ -86,6 +96,7 @@ export function CardsPanel() {
               <CardProgress paid={c.paid_count} total={c.total_days} />
             </Pressable>
           ))}
+          {cards.hasNextPage ? <Button title="Voir plus" variant="outline" onPress={() => void cards.fetchNextPage()} loading={cards.isFetchingNextPage} /> : null}
         </ScrollView>
       )}
     </View>
