@@ -20,9 +20,9 @@ const FILTERS = [
 ];
 
 /** Cartes d'épargne de tous les clients, en lecture seule. */
-export function CardsPanel() {
+export function CardsPanel({ initialStatus = '' }: { initialStatus?: string }) {
   const router = useRouter();
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(initialStatus);
   const [q, setQ] = useState('');
   const term = useDebounced(q.trim());
   const cards = useInfiniteQuery({

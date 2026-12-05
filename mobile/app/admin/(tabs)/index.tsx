@@ -133,6 +133,23 @@ export default function AdminDashboard() {
           }
         />
         <Stat
+          label="Commissions totales"
+          value={formatFcfa(s.fees_collected_total)}
+          hint={`Cartes ${formatFcfa(s.card_fees_collected)} · Bulles ${formatFcfa(s.bubble_fees_collected)}`}
+          onPress={() => router.push('/admin/epargnes')}
+        />
+        <Stat
+          label="Commissions de cartes"
+          value={formatFcfa(s.card_fees_collected)}
+          hint="Retenues au retrait"
+          onPress={() =>
+            router.push({
+              pathname: '/admin/epargnes',
+              params: { view: 'cards', status: 'completed' },
+            })
+          }
+        />
+        <Stat
           label="Commissions de bulles"
           value={formatFcfa(s.bubble_fees_collected)}
           onPress={() =>

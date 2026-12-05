@@ -173,6 +173,8 @@ export interface AdminStats {
   approved_withdrawals: number;
   withdrawals_in_progress_amount: number;
   bubble_fees_collected: number;
+  card_fees_collected: number;
+  fees_collected_total: number;
   deposits_today_amount: number;
   deposits_total_amount: number;
   deposits_pending: number;
