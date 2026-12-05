@@ -64,13 +64,13 @@ export default function AdminDashboard() {
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Recharges confirmées aujourd'hui, ouvrir la liste des recharges"
+        accessibilityLabel={`Recharges confirmées aujourd'hui : ${formatFcfa(s.deposits_today_amount)}. Commissions totales : ${formatFcfa(s.fees_collected_total)}. Ouvrir la liste des recharges`}
         onPress={() => router.push('/admin/deposits')}
       >
         <BalanceCard label="Recharges confirmées aujourd'hui">
           <Text className="mt-1 text-4xl font-display text-white">{formatFcfa(s.deposits_today_amount)}</Text>
           <View className="mt-3 flex-row items-center justify-between">
-            <Text className="text-sm text-white/80">Total depuis le début : {formatFcfa(s.deposits_total_amount)}</Text>
+            <Text className="mr-2 flex-1 text-sm text-white/80">Commissions totales : {formatFcfa(s.fees_collected_total)}</Text>
             <Ionicons name="chevron-forward" size={18} color={colors.white} />
           </View>
         </BalanceCard>
