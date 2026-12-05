@@ -50,6 +50,10 @@ export EXPO_PUBLIC_API_URL=https://tontinev1.onrender.com/api
 - `android/local.properties` (ignoré par git) contient `sdk.dir=/opt/android-sdk`.
 - Si un 429 survient encore : relancer. Le cache Gradle (`~/.gradle/caches`) conserve ce qui est téléchargé et chaque tentative avance.
 
+## Notifications push (Firebase)
+
+Le plugin Gradle Google Services n'est appliqué que si `mobile/android/app/google-services.json` existe. Ce fichier (projet Firebase, package `com.tontinepro.app`) n'est pas dans le dépôt : le copier aussi dans `mobile/google-services.json` pour `expo prebuild`. Sans lui, l'APK se compile mais n'a pas de notifications. Côté serveur, la variable Render `FIREBASE_CREDENTIALS` reçoit le JSON d'une clé de compte de service (autre fichier).
+
 ## Limites
 
 - L'APK est signé avec la clé **debug** : suffisant pour une installation manuelle, **refusé par Google Play**. Pour Play : `./gradlew bundleRelease` (AAB) signé avec une clé d'envoi gardée hors du dépôt.

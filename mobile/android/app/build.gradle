@@ -92,7 +92,7 @@ android {
         applicationId 'com.tontinepro.app'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 4
+        versionCode 5
         versionName "1.0.0"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
@@ -179,4 +179,10 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+}
+
+// Notifications push (Firebase) : le fichier google-services.json n'est pas dans le dépôt (voir docs/build-apk-cloud.md).
+// Sans lui, l'application se compile quand même, sans notifications.
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
 }
