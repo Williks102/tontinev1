@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 
-import { colors } from '@/lib/theme';
+import { colors, fonts } from '@/lib/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -18,13 +18,13 @@ export default function AdminTabs() {
   return (
     <Tabs
       screenOptions={{
-        headerTitleStyle: { color: colors.ink, fontWeight: '800' },
+        headerTitleStyle: { color: colors.ink, fontFamily: fonts.display },
         headerShadowVisible: false,
         headerStyle: { backgroundColor: colors.surface },
         sceneStyle: { backgroundColor: colors.surface },
         tabBarActiveTintColor: colors.brand,
         tabBarInactiveTintColor: colors.muted,
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
+        tabBarLabelStyle: { fontSize: 11, fontFamily: fonts.bodyBold },
         tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.line, minHeight: 64, paddingTop: 6 },
       }}
     >

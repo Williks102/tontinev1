@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, Text } from 'react-native';
+import { ActivityIndicator, Pressable } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 import { colors } from '@/lib/theme';
 
@@ -27,7 +28,7 @@ export function Button({ title, onPress, loading, disabled, variant = 'primary' 
       {loading ? (
         <ActivityIndicator color={primary ? colors.ink : colors.brand} />
       ) : (
-        <Text className={`text-base font-extrabold ${primary ? 'text-ink' : 'text-brand'}`}>{title}</Text>
+        <Text className={`text-base font-display ${primary ? 'text-ink' : 'text-brand'}`}>{title}</Text>
       )}
     </Pressable>
   );

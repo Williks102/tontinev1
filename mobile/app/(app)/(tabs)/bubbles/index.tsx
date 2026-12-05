@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CardProgress } from '@/components/card/CardProgress';
@@ -31,7 +32,7 @@ export default function Bubbles() {
       contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: 32, paddingHorizontal: 20 }}
       refreshControl={<RefreshControl refreshing={bubbles.isRefetching} onRefresh={() => void bubbles.refetch()} tintColor={colors.brand} />}
     >
-      <Text className="mb-4 text-2xl font-extrabold text-ink">Bulles</Text>
+      <Text className="mb-4 text-2xl font-display text-ink">Bulles</Text>
       {bubbles.data.length === 0 ? (
         <Text className="mt-8 text-center text-muted">Aucune bulle disponible pour le moment. Les bulles ouvertes apparaîtront ici.</Text>
       ) : (
@@ -44,7 +45,7 @@ export default function Bubbles() {
             <View className="mb-3 flex-row items-center">
               <IconBadge name="people-outline" tone="gold" />
               <View className="mx-3 flex-1">
-                <Text className="text-base font-extrabold text-ink">{b.name}</Text>
+                <Text className="text-base font-display text-ink">{b.name}</Text>
                 <Text className="text-sm text-muted">
                   Cagnotte {formatFcfa(b.pot_amount)} · {formatFcfa(b.per_position_amount)} {periodLabel(b)}
                 </Text>

@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -86,13 +87,13 @@ export default function BubbleDetail() {
   return (
     <ScrollView className="flex-1 bg-surface" contentContainerClassName="p-5 pb-10">
       <View className="flex-row items-center justify-between">
-        <Text className="mr-2 flex-1 text-2xl font-extrabold text-ink">{b.name}</Text>
+        <Text className="mr-2 flex-1 text-2xl font-display text-ink">{b.name}</Text>
         <Pill tone={b.status === 'active' ? 'gold' : 'brand'}>{statusLabel[b.status]}</Pill>
       </View>
 
       <View className="mb-5 mt-4 rounded-[24px] bg-brand-dark p-5">
         <Text className="text-sm text-white/80">Cagnotte à chaque tour</Text>
-        <Text className="mt-1 text-3xl font-extrabold text-white">{formatFcfa(b.pot_amount)}</Text>
+        <Text className="mt-1 text-3xl font-display text-white">{formatFcfa(b.pot_amount)}</Text>
         <Text className="mt-3 text-white">
           Vous cotisez {formatFcfa(b.per_position_amount)} {periodLabel(b)} par position
         </Text>
@@ -105,7 +106,7 @@ export default function BubbleDetail() {
 
       {!started ? (
         <View className="mb-5 rounded-xl bg-white p-4">
-          <Text className="font-semibold text-ink">
+          <Text className="font-body-semi text-ink">
             {b.filled_positions}/{b.max_positions} positions prises
           </Text>
           <Text className="mt-1 text-sm text-muted">
@@ -126,7 +127,7 @@ export default function BubbleDetail() {
                     <Pressable onPress={() => setPositions(Math.max(1, chosen - 1))} className="h-11 w-11 items-center justify-center rounded-full border border-brand">
                       <Text className="text-xl text-brand">−</Text>
                     </Pressable>
-                    <Text className="mx-4 text-lg font-semibold text-ink">{chosen}</Text>
+                    <Text className="mx-4 text-lg font-body-semi text-ink">{chosen}</Text>
                     <Pressable onPress={() => setPositions(Math.min(maxJoin, chosen + 1))} className="h-11 w-11 items-center justify-center rounded-full border border-brand">
                       <Text className="text-xl text-brand">+</Text>
                     </Pressable>
@@ -150,19 +151,19 @@ export default function BubbleDetail() {
 
       {b.members.length > 0 ? (
         <>
-          <Text className="mb-2 text-lg font-extrabold text-ink">Ordre de passage</Text>
+          <Text className="mb-2 text-lg font-display text-ink">Ordre de passage</Text>
           {b.members.map((m) => (
             <View
               key={m.slot_number}
               className={`mb-2 min-h-[52px] flex-row items-center rounded-2xl bg-white px-3 py-2 ${m.is_me ? 'border-2 border-brand' : 'border border-line'}`}
             >
               <View className={`h-7 w-7 items-center justify-center rounded-full ${m.has_received ? 'bg-brand' : 'bg-surface'}`}>
-                <Text className={`text-xs font-extrabold ${m.has_received ? 'text-white' : 'text-muted'}`}>{m.slot_number}</Text>
+                <Text className={`text-xs font-display ${m.has_received ? 'text-white' : 'text-muted'}`}>{m.slot_number}</Text>
               </View>
-              <Text className="ml-3 flex-1 text-base font-semibold text-ink">{m.full_name}</Text>
+              <Text className="ml-3 flex-1 text-base font-body-semi text-ink">{m.full_name}</Text>
               {m.is_me ? (
                 <View className="mr-2 rounded-full bg-brand px-2 py-0.5">
-                  <Text className="text-[11px] font-extrabold text-white">Vous</Text>
+                  <Text className="text-[11px] font-display text-white">Vous</Text>
                 </View>
               ) : null}
               {m.has_received ? <Pill>Reçu</Pill> : null}
@@ -173,11 +174,11 @@ export default function BubbleDetail() {
 
       {started && b.cycles.length > 0 ? (
         <>
-          <Text className="mb-2 mt-6 text-lg font-extrabold text-ink">Tours</Text>
+          <Text className="mb-2 mt-6 text-lg font-display text-ink">Tours</Text>
           {b.cycles.map((c) => (
             <View key={c.cycle_number} className={`mb-3 rounded-2xl bg-white p-4 ${c.is_mine ? 'border-2 border-brand' : 'border border-line'}`}>
               <View className="flex-row items-center justify-between">
-                <Text className="text-base font-semibold text-ink">Tour {c.cycle_number}</Text>
+                <Text className="text-base font-body-semi text-ink">Tour {c.cycle_number}</Text>
                 <Text className="text-xs text-muted">
                   {c.status === 'pending' ? `échéance ${formatDate(c.due_at)}` : c.status === 'paid' ? 'cagnotte versée' : 'versée en partie'}
                 </Text>
@@ -199,7 +200,7 @@ export default function BubbleDetail() {
                   <Text className="mt-2 text-sm text-muted">Ouvre le {formatDate(c.opens_at)} · {formatFcfa(c.my_amount ?? 0)}</Text>
                 )
               ) : c.my_status ? (
-                <Text className="mt-2 text-sm font-semibold text-success">{c.my_status === 'paid_late' ? 'Cotisé en retard' : 'Cotisé'} · {formatFcfa(c.my_amount ?? 0)}</Text>
+                <Text className="mt-2 text-sm font-body-semi text-success">{c.my_status === 'paid_late' ? 'Cotisé en retard' : 'Cotisé'} · {formatFcfa(c.my_amount ?? 0)}</Text>
               ) : null}
             </View>
           ))}

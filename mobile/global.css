@@ -22,4 +22,11 @@
   --color-danger: #c0392b;
   --color-success-soft: #e6f4ec;
   --color-danger-soft: #fbe9e6;
+
+  /* Polices (Inter pour le texte, Sora pour les titres et montants), chargées dans app/_layout.tsx. */
+  --font-body: Inter_400Regular;
+  --font-body-medium: Inter_500Medium;
+  --font-body-semi: Inter_600SemiBold;
+  --font-body-bold: Inter_700Bold;
+  --font-display: Sora_700Bold;
 }

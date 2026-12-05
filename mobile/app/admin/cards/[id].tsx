@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 import { BoxGrid } from '@/components/card/BoxGrid';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -13,7 +14,7 @@ function Line({ label, value }: { label: string; value: string }) {
   return (
     <View className="flex-row justify-between py-2">
       <Text className="text-muted">{label}</Text>
-      <Text className="font-bold text-ink">{value}</Text>
+      <Text className="font-body-bold text-ink">{value}</Text>
     </View>
   );
 }
@@ -44,11 +45,11 @@ export default function AdminCardDetail() {
         <View className="flex-row items-start justify-between">
           <View className="mr-2 flex-1">
             <Text className="text-sm text-white/85">{c.user.full_name ?? 'Client supprimé'}</Text>
-            <Text className="text-2xl font-extrabold text-white">{c.title}</Text>
+            <Text className="text-2xl font-display text-white">{c.title}</Text>
           </View>
           {done ? <Pill tone="success">Terminée</Pill> : c.days_behind >= 2 ? <Pill tone="gold">{c.days_behind} j de retard</Pill> : <Pill>En cours</Pill>}
         </View>
-        <Text className="mt-4 text-3xl font-extrabold text-white">{formatFcfa(c.paid_total)}</Text>
+        <Text className="mt-4 text-3xl font-display text-white">{formatFcfa(c.paid_total)}</Text>
         <Text className="text-sm text-white/85">
           {c.paid_count} / {c.total_days} cases · {formatFcfa(c.daily_amount)} par jour
         </Text>

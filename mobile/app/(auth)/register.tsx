@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
@@ -31,7 +32,7 @@ export default function Register() {
   return (
     <KeyboardAvoidingView className="flex-1 bg-surface" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerClassName="flex-grow justify-center px-6 py-10" keyboardShouldPersistTaps="handled">
-        <Text className="text-3xl font-extrabold text-brand-dark">Créer un compte</Text>
+        <Text className="text-3xl font-display text-brand-dark">Créer un compte</Text>
         <Text className="mb-8 mt-1 text-muted">Rejoignez Tontine Pro</Text>
 
         <TextField label="Nom complet" value={form.full_name} onChangeText={set('full_name')} autoCapitalize="words" error={fieldError('full_name')} />
@@ -53,7 +54,7 @@ export default function Register() {
 
         <View className="mt-6 flex-row justify-center">
           <Text className="text-muted">Déjà inscrit ? </Text>
-          <Link href="/login" className="font-semibold text-brand">
+          <Link href="/login" className="font-body-semi text-brand">
             Se connecter
           </Link>
         </View>

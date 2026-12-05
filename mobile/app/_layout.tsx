@@ -1,6 +1,9 @@
 import '../global.css';
 
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
+import { Sora_700Bold } from '@expo-google-fonts/sora';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
@@ -13,8 +16,10 @@ const queryClient = new QueryClient();
 
 function RootStack() {
   const { user, loading, startupError, retry } = useAuth();
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Sora_700Bold });
 
-  if (loading) {
+  // Si les polices échouent, on continue avec la police du système plutôt que de bloquer l'application.
+  if (loading || (!fontsLoaded && !fontError)) {
     return (
       <View className="flex-1 items-center justify-center bg-surface">
         <ActivityIndicator size="large" color={colors.brand} />

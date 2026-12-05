@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Surface';
@@ -72,7 +73,7 @@ export function BubblesPanel() {
       keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} tintColor={colors.brand} />}
     >
-      <Text className="mb-3 text-lg font-semibold text-ink">Nouvelle bulle</Text>
+      <Text className="mb-3 text-lg font-body-semi text-ink">Nouvelle bulle</Text>
       <TextField label="Nom" value={name} onChangeText={setName} autoCapitalize="sentences" error={fieldError('name')} />
       <TextField label="Cagnotte à chaque tour (FCFA)" keyboardType="number-pad" value={pot} onChangeText={setPot} error={fieldError('pot_amount')} />
       <TextField label="Nombre de positions" keyboardType="number-pad" value={positions} onChangeText={setPositions} error={fieldError('max_positions')} />
@@ -86,12 +87,12 @@ export function BubblesPanel() {
       {error ? <Text className="mb-3 text-danger">{typeof error === 'string' ? error : error.message}</Text> : null}
       <Button title="Créer la bulle" onPress={() => create.mutate()} loading={create.isPending} disabled={!name.trim() || !pot || !positions} />
 
-      <Text className="mb-3 mt-8 text-lg font-semibold text-ink">Bulles</Text>
+      <Text className="mb-3 mt-8 text-lg font-body-semi text-ink">Bulles</Text>
       {list.data.map((b) => (
         <View key={b.id} className="mb-3 rounded-2xl bg-white p-4">
           <View className="flex-row items-center justify-between">
-            <Text className="mr-2 flex-1 text-base font-semibold text-ink">{b.name}</Text>
-            <Text className="text-xs font-semibold text-brand">{statusLabel[b.status]}</Text>
+            <Text className="mr-2 flex-1 text-base font-body-semi text-ink">{b.name}</Text>
+            <Text className="text-xs font-body-semi text-brand">{statusLabel[b.status]}</Text>
           </View>
           <Text className="mt-1 text-sm text-muted">
             Cagnotte {formatFcfa(b.pot_amount)} · {formatFcfa(b.contribution_amount + b.fee_amount)} {periodLabel(b)}

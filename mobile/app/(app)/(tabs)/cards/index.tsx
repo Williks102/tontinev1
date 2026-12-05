@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CardProgress } from '@/components/card/CardProgress';
@@ -31,7 +32,7 @@ export default function Cards() {
       contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: 32, paddingHorizontal: 20 }}
       refreshControl={<RefreshControl refreshing={cards.isRefetching} onRefresh={() => void cards.refetch()} tintColor={colors.brand} />}
     >
-      <Text className="mb-4 text-2xl font-extrabold text-ink">Mes cartes</Text>
+      <Text className="mb-4 text-2xl font-display text-ink">Mes cartes</Text>
       <Button title="Nouvelle carte" onPress={() => router.push('/cards/new')} />
 
       {cards.data.length === 0 ? (
@@ -49,7 +50,7 @@ export default function Cards() {
               <View className="mb-3 flex-row items-center">
                 <IconBadge name="card-outline" />
                 <View className="mx-3 flex-1">
-                  <Text className="text-base font-extrabold text-ink">{c.title}</Text>
+                  <Text className="text-base font-display text-ink">{c.title}</Text>
                   <Text className="text-sm text-muted">
                     {formatFcfa(c.daily_amount)} par jour · {c.total_days} jours
                   </Text>
@@ -57,7 +58,7 @@ export default function Cards() {
                 {c.status === 'completed' ? <Pill>Terminée</Pill> : null}
               </View>
               <View className="mb-2 flex-row justify-between">
-                <Text className="text-sm font-bold text-ink">
+                <Text className="text-sm font-body-bold text-ink">
                   {c.paid_count} / {c.total_days} cases
                 </Text>
                 <Text className="text-sm text-muted">{formatFcfa(c.paid_total)} cotisés</Text>

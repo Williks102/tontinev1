@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { ActivityIndicator, RefreshControl, ScrollView, Share, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, Share, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
@@ -32,7 +33,7 @@ export default function Referral() {
     >
       <View className="mb-5 items-center rounded-2xl bg-brand p-6">
         <Text className="text-sm text-white/80">Votre code de parrainage</Text>
-        <Text selectable className="mt-1 text-4xl font-bold tracking-widest text-white">{r.code}</Text>
+        <Text selectable className="mt-1 text-4xl font-body-bold tracking-widest text-white">{r.code}</Text>
       </View>
 
       <Button
@@ -43,7 +44,7 @@ export default function Referral() {
       <View className="mt-5 rounded-2xl bg-white p-4">
         {hasBonus ? (
           <>
-            <Text className="font-semibold text-ink">Comment ça marche</Text>
+            <Text className="font-body-semi text-ink">Comment ça marche</Text>
             <Text className="mt-1 text-ink">
               {r.rules.referrer_bonus > 0 ? `Vous gagnez ${formatFcfa(r.rules.referrer_bonus)}` : 'Votre filleul est récompensé'}
               {r.rules.referee_bonus > 0 ? `, et votre filleul reçoit ${formatFcfa(r.rules.referee_bonus)}` : ''}
@@ -58,19 +59,19 @@ export default function Referral() {
       <View className="my-5 flex-row justify-between">
         <View className="w-[32%] rounded-2xl bg-white p-3">
           <Text className="text-xs text-muted">Invités</Text>
-          <Text className="text-xl font-bold text-ink">{r.total_referred}</Text>
+          <Text className="text-xl font-body-bold text-ink">{r.total_referred}</Text>
         </View>
         <View className="w-[32%] rounded-2xl bg-white p-3">
           <Text className="text-xs text-muted">Récompensés</Text>
-          <Text className="text-xl font-bold text-ink">{r.total_rewarded}</Text>
+          <Text className="text-xl font-body-bold text-ink">{r.total_rewarded}</Text>
         </View>
         <View className="w-[32%] rounded-2xl bg-white p-3">
           <Text className="text-xs text-muted">Gagné</Text>
-          <Text className="text-base font-bold text-ink">{formatFcfa(r.total_earned)}</Text>
+          <Text className="text-base font-body-bold text-ink">{formatFcfa(r.total_earned)}</Text>
         </View>
       </View>
 
-      <Text className="mb-2 text-lg font-semibold text-ink">Mes filleuls</Text>
+      <Text className="mb-2 text-lg font-body-semi text-ink">Mes filleuls</Text>
       {r.referrals.length === 0 ? (
         <Text className="text-muted">Personne n'a encore utilisé votre code.</Text>
       ) : (
@@ -80,7 +81,7 @@ export default function Referral() {
               <Text className="text-ink">{f.name}</Text>
               <Text className="text-xs text-muted">{STATUS[f.status]}</Text>
             </View>
-            {f.bonus > 0 ? <Text className="font-semibold text-success">+ {formatFcfa(f.bonus)}</Text> : null}
+            {f.bonus > 0 ? <Text className="font-body-semi text-success">+ {formatFcfa(f.bonus)}</Text> : null}
           </View>
         ))
       )}

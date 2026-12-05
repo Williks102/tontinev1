@@ -1,7 +1,8 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 
 import { CardProgress } from '@/components/card/CardProgress';
 import { Button } from '@/components/ui/Button';
@@ -80,7 +81,7 @@ export function CardsPanel() {
               <View className="mb-3 flex-row items-center">
                 <IconBadge name="card-outline" />
                 <View className="mx-3 flex-1">
-                  <Text className="text-base font-extrabold text-ink">{c.title}</Text>
+                  <Text className="text-base font-display text-ink">{c.title}</Text>
                   <Text className="text-sm text-muted">
                     {c.user.full_name ?? 'Client supprimé'} · {formatFcfa(c.daily_amount)} par jour
                   </Text>
@@ -88,7 +89,7 @@ export function CardsPanel() {
                 {c.status === 'completed' ? <Pill tone="success">Terminée</Pill> : c.days_behind >= 2 ? <Pill tone="gold">{c.days_behind} j de retard</Pill> : <Pill>En cours</Pill>}
               </View>
               <View className="mb-2 flex-row justify-between">
-                <Text className="text-sm font-bold text-ink">
+                <Text className="text-sm font-body-bold text-ink">
                   {c.paid_count} / {c.total_days} cases
                 </Text>
                 <Text className="text-sm text-muted">{formatFcfa(c.paid_total)}</Text>

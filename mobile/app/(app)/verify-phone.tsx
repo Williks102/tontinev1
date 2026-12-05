@@ -1,7 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, View, Text } from 'react-native';
+import { Alert, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
@@ -32,7 +33,7 @@ export default function VerifyPhone() {
     return (
       <View className="flex-1 items-center justify-center bg-surface px-8">
         <Text className="text-4xl text-success">✓</Text>
-        <Text className="mt-2 text-lg font-semibold text-ink">Numéro vérifié</Text>
+        <Text className="mt-2 text-lg font-body-semi text-ink">Numéro vérifié</Text>
       </View>
     );
   }
