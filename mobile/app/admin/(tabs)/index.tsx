@@ -11,19 +11,21 @@ import { formatFcfa } from '@/lib/format';
 import { colors } from '@/lib/theme';
 import { fetchAdminStats } from '@/services/admin';
 
-function Stat({ label, value, hint, onPress }: { label: string; value: string; hint?: string; onPress: () => void }) {
+function Stat({ label, value, hint, wide, onPress }: { label: string; value: string; hint?: string; wide?: boolean; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${label} : ${value}. Ouvrir le détail`}
+      accessibilityLabel={`${label} : ${value}${hint ? `, ${hint}` : ''}. Ouvrir le détail`}
       onPress={onPress}
-      className="mb-3 min-h-[44px] w-[48.5%] rounded-2xl border border-line bg-white p-4 active:bg-brand-soft"
+      className={`mb-3 min-h-[44px] ${wide ? 'w-full' : 'w-[48.5%]'} rounded-2xl border border-line bg-white p-4 active:bg-brand-soft`}
     >
       <View className="flex-row items-center justify-between">
         <Text className="mr-1 flex-1 text-xs font-body-semi text-muted">{label}</Text>
         <Ionicons name="chevron-forward" size={16} color={colors.muted} />
       </View>
-      <Text className="mt-1 text-xl font-display text-ink">{value}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit className="mt-1 text-xl font-display text-ink">
+        {value}
+      </Text>
       {hint ? <Text className="mt-0.5 text-xs text-muted">{hint}</Text> : null}
     </Pressable>
   );
@@ -134,6 +136,7 @@ export default function AdminDashboard() {
         />
         <Stat
           label="Commissions totales"
+          wide
           value={formatFcfa(s.fees_collected_total)}
           hint={`Cartes ${formatFcfa(s.card_fees_collected)} · Bulles ${formatFcfa(s.bubble_fees_collected)}`}
           onPress={() => router.push('/admin/epargnes')}
