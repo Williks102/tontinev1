@@ -9,8 +9,9 @@
     "android": {
       "package": "com.tontinepro.app",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 7,
-      "googleServicesFile": "./google-services.json"
+      "versionCode": 8,
+      "googleServicesFile": "./google-services.json",
+      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW"]
     },
     "plugins": [
       "expo-router",

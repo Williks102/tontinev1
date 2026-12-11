@@ -11,6 +11,8 @@ use RuntimeException;
  */
 class CloudinaryService
 {
+    public const IDENTITY_FORMATS = 'jpg,jpeg,png,webp';
+
     /** Valeur nettoyée : espace ou guillemets collés dans le tableau de bord de l'hébergeur ne doivent pas casser la signature. */
     private function setting(string $key): string
     {
@@ -40,13 +42,15 @@ class CloudinaryService
             throw new RuntimeException('Cloudinary n\'est pas configuré.');
         }
 
-        $params = ['folder' => $this->identityFolderFor($userId), 'timestamp' => $timestamp ?? time(), 'type' => 'authenticated'];
+        // Formats d'image seulement : le format fait partie de la signature, Cloudinary refuse tout autre fichier
+        $params = ['allowed_formats' => self::IDENTITY_FORMATS, 'folder' => $this->identityFolderFor($userId), 'timestamp' => $timestamp ?? time(), 'type' => 'authenticated'];
 
         return [
             'cloud_name' => $this->setting('cloud_name'),
             'api_key' => $this->setting('api_key'),
             'timestamp' => $params['timestamp'],
             'folder' => $params['folder'],
+            'allowed_formats' => self::IDENTITY_FORMATS,
             'type' => 'authenticated',
             'signature' => $this->sign($params),
             'upload_url' => 'https://api.cloudinary.com/v1_1/'.$this->setting('cloud_name').'/image/upload',
