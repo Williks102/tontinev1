@@ -37,7 +37,7 @@ class WithdrawalTest extends TestCase
 
     private function request(int $amount = 20_000, ?User $user = null)
     {
-        return $this->as($user ?? $this->user)->postJson('/api/withdrawals', ['amount' => $amount, 'network' => 'mtn_ci', 'phone' => '0707070707']);
+        return $this->as($user ?? $this->user)->postJson('/api/withdrawals', ['amount' => $amount, 'network' => 'mtn_ci', 'phone' => '0707070707', 'password' => 'password']);
     }
 
     private function balance(?User $u = null): int
@@ -62,7 +62,7 @@ class WithdrawalTest extends TestCase
         $this->request(999)->assertStatus(422);
         $this->request(500_001)->assertStatus(422);
         $this->request(50_001)->assertStatus(422)->assertJsonPath('code', 'INSUFFICIENT_BALANCE');
-        $this->as($this->user)->postJson('/api/withdrawals', ['amount' => 5_000, 'network' => 'nope', 'phone' => '0707070707'])->assertStatus(422);
+        $this->as($this->user)->postJson('/api/withdrawals', ['amount' => 5_000, 'network' => 'nope', 'phone' => '0707070707', 'password' => 'password'])->assertStatus(422);
         $this->as($this->user)->postJson('/api/withdrawals', ['amount' => 5_000, 'network' => 'mtn_ci', 'phone' => '123'])->assertStatus(422);
         $this->assertSame(50_000, $this->balance());
         $this->assertSame(0, Withdrawal::query()->count());
@@ -270,5 +270,43 @@ class WithdrawalTest extends TestCase
     public function test_reminder_command_runs(): void
     {
         $this->artisan('reminders:send')->assertSuccessful();
+    }
+
+    public function test_a_withdrawal_needs_the_password_and_a_wrong_one_moves_nothing(): void
+    {
+        $body = ['amount' => 20_000, 'network' => 'mtn_ci', 'phone' => '0707070707'];
+
+        $this->as($this->user)->postJson('/api/withdrawals', $body)->assertStatus(422)->assertJsonValidationErrors('password');
+        $this->as($this->user)->postJson('/api/withdrawals', $body + ['password' => 'faux'])->assertStatus(422)->assertJsonPath('errors.password.0', 'Mot de passe incorrect.');
+        $this->assertSame(50_000, $this->balance());
+        $this->assertSame(0, Withdrawal::query()->count());
+
+        $this->as($this->user)->postJson('/api/withdrawals', $body + ['password' => 'password'])->assertCreated();
+        $this->assertSame(30_000, $this->balance());
+    }
+
+    public function test_repeated_wrong_passwords_lock_the_attempts_for_a_while(): void
+    {
+        $body = ['amount' => 20_000, 'network' => 'mtn_ci', 'phone' => '0707070707'];
+        for ($i = 0; $i < 5; $i++) {
+            $this->as($this->user)->postJson('/api/withdrawals', $body + ['password' => 'faux'])->assertStatus(422);
+        }
+
+        // Même le bon mot de passe est refusé pendant le blocage, et aucun argent ne bouge
+        $this->as($this->user)->postJson('/api/withdrawals', $body + ['password' => 'password'])->assertStatus(429);
+        $this->assertSame(50_000, $this->balance());
+    }
+
+    public function test_identity_verification_is_required_for_withdrawals_by_default(): void
+    {
+        // phpunit.xml neutralise le réglage pour les autres tests : on contrôle ici que la valeur par défaut livrée est « exigée »
+        $this->assertStringContainsString("env('IDENTITY_REQUIRED_FOR_WITHDRAWAL', true)", file_get_contents(config_path('tontine.php')));
+
+        config(['tontine.identity.required_for_withdrawal' => true]);
+        $this->request()->assertForbidden()->assertJsonPath('code', 'IDENTITY_NOT_VERIFIED');
+        $this->assertSame(50_000, $this->balance());
+
+        $this->user->forceFill(['identity_status' => 'verified'])->save();
+        $this->request()->assertCreated();
     }
 }

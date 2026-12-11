@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, View, KeyboardAvoidingView, Platform } from 'react-native';
@@ -27,6 +28,7 @@ const STATUS: Record<WithdrawalStatus, { label: string; tone: Tone }> = {
 export default function Withdraw() {
   usePreventScreenCapture(); // écran sensible : pas de capture, aperçu masqué dans le sélecteur d'applications
   const queryClient = useQueryClient();
+  const router = useRouter();
   const { user, refreshUser } = useAuth();
   const list = useQuery({
     queryKey: ['withdrawals'],
@@ -35,6 +37,7 @@ export default function Withdraw() {
   const [amount, setAmount] = useState('');
   const [network, setNetwork] = useState(NETWORKS[0].code);
   const [phone, setPhone] = useState(user?.phone ?? '');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<ApiError | string | null>(null);
 
   const refresh = async () => {
@@ -42,9 +45,10 @@ export default function Withdraw() {
   };
 
   const create = useMutation({
-    mutationFn: () => createWithdrawal({ amount: Number(amount), network, phone }),
+    mutationFn: () => createWithdrawal({ amount: Number(amount), network, phone, password }),
     onSuccess: async () => {
       setAmount('');
+      setPassword('');
       setError(null);
       await refresh();
       Alert.alert('Demande envoyée', "Le montant est mis de côté. Un administrateur va valider votre retrait puis envoyer l'argent.");
@@ -63,6 +67,20 @@ export default function Withdraw() {
   return (
     <KeyboardAvoidingView className="flex-1 bg-surface" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView className="flex-1" contentContainerClassName="p-5 pb-10" keyboardShouldPersistTaps="handled">
+        {user?.identity_status !== 'verified' ? (
+          <View className="mb-5 rounded-2xl border border-line bg-white p-4">
+            <Text className="text-base font-body-bold text-ink">
+              {user?.identity_status === 'pending' ? 'Identité en cours d\'examen' : 'Vérifiez votre identité'}
+            </Text>
+            <Text className="mb-3 mt-1 text-sm text-muted">
+              {user?.identity_status === 'pending'
+                ? 'Vous pourrez retirer de l\'argent dès que votre identité sera validée.'
+                : 'Pour votre sécurité, un retrait n\'est possible qu\'avec une identité vérifiée (pièce et selfie).'}
+            </Text>
+            {user?.identity_status !== 'pending' ? <Button title="Vérifier mon identité" variant="outline" onPress={() => router.push('/identity')} /> : null}
+          </View>
+        ) : null}
+
         <Text className="mb-1 text-muted">Solde disponible</Text>
         <Text className="mb-5 text-3xl font-body-bold text-ink">{formatFcfa(user?.balance ?? 0)}</Text>
 
@@ -76,8 +94,9 @@ export default function Withdraw() {
         </View>
 
         <TextField label="Numéro Mobile Money" keyboardType="phone-pad" value={phone} onChangeText={setPhone} error={fieldError('phone')} />
+        <TextField label="Mot de passe (pour confirmer)" secureTextEntry value={password} onChangeText={setPassword} error={fieldError('password')} autoComplete="current-password" />
 
-        {typeof error === 'string' || (error instanceof ApiError && !fieldError('amount') && !fieldError('phone') && !fieldError('network')) ? (
+        {typeof error === 'string' || (error instanceof ApiError && !fieldError('amount') && !fieldError('phone') && !fieldError('network') && !fieldError('password')) ? (
           <Text className="mb-3 text-danger">{typeof error === 'string' ? error : error.message}</Text>
         ) : null}
 
@@ -117,7 +136,7 @@ export default function Withdraw() {
         )}
       </ScrollView>
       <ActionBar>
-        <Button title="Demander le retrait" onPress={() => create.mutate()} loading={create.isPending} disabled={!amount} />
+        <Button title="Demander le retrait" onPress={() => create.mutate()} loading={create.isPending} disabled={!amount || !password} />
       </ActionBar>
     </KeyboardAvoidingView>
   );
