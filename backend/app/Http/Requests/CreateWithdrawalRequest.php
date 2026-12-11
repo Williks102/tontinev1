@@ -20,11 +20,12 @@ class CreateWithdrawalRequest extends FormRequest
             'amount' => ['required', 'integer', 'min:1', 'max:100000000'],
             'network' => ['required', Rule::in(array_keys(FeexPayService::NETWORKS))],
             'phone' => ['required', 'regex:/^\+225\d{10}$/'],
+            'password' => ['required', 'string', 'max:72'], // ressaisi à chaque demande : un téléphone resté ouvert ne suffit pas
         ];
     }
 
     public function messages(): array
     {
-        return ['phone.regex' => 'Numéro Mobile Money invalide (numéro ivoirien à 10 chiffres attendu).'];
+        return ['password.required' => 'Saisissez votre mot de passe pour confirmer le retrait.', 'phone.regex' => 'Numéro Mobile Money invalide (numéro ivoirien à 10 chiffres attendu).'];
     }
 }

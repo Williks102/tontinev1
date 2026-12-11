@@ -10,6 +10,8 @@ use App\Services\WithdrawalService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 
 class WithdrawalController extends Controller
 {
@@ -22,6 +24,18 @@ class WithdrawalController extends Controller
 
     public function store(CreateWithdrawalRequest $request, WithdrawalService $withdrawals): JsonResponse
     {
+        // Mot de passe ressaisi : trop d'erreurs bloquent les essais un moment (jeton volé, téléphone prêté)
+        $key = 'withdraw-password:'.$request->user()->id;
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            return response()->json(['message' => 'Trop d\'erreurs de mot de passe. Réessayez dans quelques minutes.'], 429);
+        }
+        if (! Hash::check($request->validated('password'), $request->user()->password_hash)) {
+            RateLimiter::hit($key, 15 * 60);
+
+            return response()->json(['message' => 'Mot de passe incorrect.', 'errors' => ['password' => ['Mot de passe incorrect.']]], 422);
+        }
+        RateLimiter::clear($key);
+
         try {
             $w = $withdrawals->request($request->user(), $request->validated('amount'), $request->validated('network'), $request->validated('phone'));
         } catch (WithdrawalException $e) {

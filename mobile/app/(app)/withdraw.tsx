@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import * as LocalAuthentication from 'expo-local-authentication';
+import { useRouter } from 'expo-router';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, View, KeyboardAvoidingView, Platform } from 'react-native';
@@ -14,7 +16,16 @@ import { NETWORKS, networkLabel } from '@/lib/network';
 import { colors } from '@/lib/theme';
 import type { WithdrawalStatus } from '@/lib/types';
 import { ApiError } from '@/services/api';
+import { fetchAppConfig } from '@/services/appConfig';
 import { cancelWithdrawal, createWithdrawal, fetchWithdrawals } from '@/services/withdrawals';
+
+/** Empreinte ou visage du téléphone. Sans verrouillage biométrique sur l'appareil, on s'en remet au mot de passe (vérifié par le serveur). */
+async function confirmWithBiometrics(): Promise<boolean> {
+  const available = (await LocalAuthentication.hasHardwareAsync()) && (await LocalAuthentication.isEnrolledAsync());
+  if (!available) return true;
+  const result = await LocalAuthentication.authenticateAsync({ promptMessage: 'Confirmez le retrait', cancelLabel: 'Annuler' });
+  return result.success;
+}
 
 const STATUS: Record<WithdrawalStatus, { label: string; tone: Tone }> = {
   pending: { label: 'En attente de validation', tone: 'muted' },
@@ -27,6 +38,7 @@ const STATUS: Record<WithdrawalStatus, { label: string; tone: Tone }> = {
 export default function Withdraw() {
   usePreventScreenCapture(); // écran sensible : pas de capture, aperçu masqué dans le sélecteur d'applications
   const queryClient = useQueryClient();
+  const router = useRouter();
   const { user, refreshUser } = useAuth();
   const list = useQuery({
     queryKey: ['withdrawals'],
@@ -35,6 +47,9 @@ export default function Withdraw() {
   const [amount, setAmount] = useState('');
   const [network, setNetwork] = useState(NETWORKS[0].code);
   const [phone, setPhone] = useState(user?.phone ?? '');
+  const [password, setPassword] = useState('');
+  const config = useQuery({ queryKey: ['app-config'], queryFn: fetchAppConfig, staleTime: 5 * 60_000 });
+  const threshold = config.data?.withdrawal_identity_threshold ?? null;
   const [error, setError] = useState<ApiError | string | null>(null);
 
   const refresh = async () => {
@@ -42,9 +57,10 @@ export default function Withdraw() {
   };
 
   const create = useMutation({
-    mutationFn: () => createWithdrawal({ amount: Number(amount), network, phone }),
+    mutationFn: () => createWithdrawal({ amount: Number(amount), network, phone, password }),
     onSuccess: async () => {
       setAmount('');
+      setPassword('');
       setError(null);
       await refresh();
       Alert.alert('Demande envoyée', "Le montant est mis de côté. Un administrateur va valider votre retrait puis envoyer l'argent.");
@@ -63,6 +79,20 @@ export default function Withdraw() {
   return (
     <KeyboardAvoidingView className="flex-1 bg-surface" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView className="flex-1" contentContainerClassName="p-5 pb-10" keyboardShouldPersistTaps="handled">
+        {user?.identity_status !== 'verified' && threshold !== null && (Number(amount) > threshold || user?.identity_status === 'pending') ? (
+          <View className="mb-5 rounded-2xl border border-line bg-white p-4">
+            <Text className="text-base font-body-bold text-ink">
+              {user?.identity_status === 'pending' ? 'Identité en cours d\'examen' : 'Vérifiez votre identité'}
+            </Text>
+            <Text className="mb-3 mt-1 text-sm text-muted">
+              {user?.identity_status === 'pending'
+                ? `Au-dessus de ${formatFcfa(threshold)}, vous pourrez retirer dès que votre identité sera validée.`
+                : `Au-dessus de ${formatFcfa(threshold)} par retrait, votre identité (pièce et selfie) doit être vérifiée.`}
+            </Text>
+            {user?.identity_status !== 'pending' ? <Button title="Vérifier mon identité" variant="outline" onPress={() => router.push('/identity')} /> : null}
+          </View>
+        ) : null}
+
         <Text className="mb-1 text-muted">Solde disponible</Text>
         <Text className="mb-5 text-3xl font-body-bold text-ink">{formatFcfa(user?.balance ?? 0)}</Text>
 
@@ -76,8 +106,9 @@ export default function Withdraw() {
         </View>
 
         <TextField label="Numéro Mobile Money" keyboardType="phone-pad" value={phone} onChangeText={setPhone} error={fieldError('phone')} />
+        <TextField label="Mot de passe (pour confirmer)" secureTextEntry value={password} onChangeText={setPassword} error={fieldError('password')} autoComplete="current-password" />
 
-        {typeof error === 'string' || (error instanceof ApiError && !fieldError('amount') && !fieldError('phone') && !fieldError('network')) ? (
+        {typeof error === 'string' || (error instanceof ApiError && !fieldError('amount') && !fieldError('phone') && !fieldError('network') && !fieldError('password')) ? (
           <Text className="mb-3 text-danger">{typeof error === 'string' ? error : error.message}</Text>
         ) : null}
 
@@ -117,7 +148,19 @@ export default function Withdraw() {
         )}
       </ScrollView>
       <ActionBar>
-        <Button title="Demander le retrait" onPress={() => create.mutate()} loading={create.isPending} disabled={!amount} />
+        <Button
+          title="Demander le retrait"
+          onPress={async () => {
+            setError(null);
+            if (!(await confirmWithBiometrics())) {
+              setError('Confirmation annulée : le retrait n\'a pas été demandé.');
+              return;
+            }
+            create.mutate();
+          }}
+          loading={create.isPending}
+          disabled={!amount || !password}
+        />
       </ActionBar>
     </KeyboardAvoidingView>
   );
