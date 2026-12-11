@@ -2,14 +2,14 @@
   "expo": {
     "name": "Tontine Pro",
     "slug": "tontine-pro",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "orientation": "portrait",
     "scheme": "tontinepro",
     "userInterfaceStyle": "light",
     "android": {
       "package": "com.tontinepro.app",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 13,
+      "versionCode": 14,
       "googleServicesFile": "./google-services.json",
       "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW"]
     },

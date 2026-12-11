@@ -70,6 +70,8 @@ return [
     // Vérification d'identité (pièce + selfie, validée par un administrateur)
     'identity' => [
         'required_for_withdrawal' => (bool) env('IDENTITY_REQUIRED_FOR_WITHDRAWAL', true),
+        // Montant par retrait (FCFA) au-dessus duquel l'identité vérifiée est exigée
+        'withdrawal_threshold' => (int) env('IDENTITY_WITHDRAWAL_THRESHOLD', 50_000),
     ],
 
     // Compte de service Firebase (JSON brut ou base64), uniquement par l'environnement. Absent : push désactivé.

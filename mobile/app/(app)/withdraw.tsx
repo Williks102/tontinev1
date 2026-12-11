@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import * as LocalAuthentication from 'expo-local-authentication';
 import { useRouter } from 'expo-router';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useState } from 'react';
@@ -15,7 +16,16 @@ import { NETWORKS, networkLabel } from '@/lib/network';
 import { colors } from '@/lib/theme';
 import type { WithdrawalStatus } from '@/lib/types';
 import { ApiError } from '@/services/api';
+import { fetchAppConfig } from '@/services/appConfig';
 import { cancelWithdrawal, createWithdrawal, fetchWithdrawals } from '@/services/withdrawals';
+
+/** Empreinte ou visage du téléphone. Sans verrouillage biométrique sur l'appareil, on s'en remet au mot de passe (vérifié par le serveur). */
+async function confirmWithBiometrics(): Promise<boolean> {
+  const available = (await LocalAuthentication.hasHardwareAsync()) && (await LocalAuthentication.isEnrolledAsync());
+  if (!available) return true;
+  const result = await LocalAuthentication.authenticateAsync({ promptMessage: 'Confirmez le retrait', cancelLabel: 'Annuler' });
+  return result.success;
+}
 
 const STATUS: Record<WithdrawalStatus, { label: string; tone: Tone }> = {
   pending: { label: 'En attente de validation', tone: 'muted' },
@@ -38,6 +48,8 @@ export default function Withdraw() {
   const [network, setNetwork] = useState(NETWORKS[0].code);
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [password, setPassword] = useState('');
+  const config = useQuery({ queryKey: ['app-config'], queryFn: fetchAppConfig, staleTime: 5 * 60_000 });
+  const threshold = config.data?.withdrawal_identity_threshold ?? null;
   const [error, setError] = useState<ApiError | string | null>(null);
 
   const refresh = async () => {
@@ -67,15 +79,15 @@ export default function Withdraw() {
   return (
     <KeyboardAvoidingView className="flex-1 bg-surface" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView className="flex-1" contentContainerClassName="p-5 pb-10" keyboardShouldPersistTaps="handled">
-        {user?.identity_status !== 'verified' ? (
+        {user?.identity_status !== 'verified' && threshold !== null && (Number(amount) > threshold || user?.identity_status === 'pending') ? (
           <View className="mb-5 rounded-2xl border border-line bg-white p-4">
             <Text className="text-base font-body-bold text-ink">
               {user?.identity_status === 'pending' ? 'Identité en cours d\'examen' : 'Vérifiez votre identité'}
             </Text>
             <Text className="mb-3 mt-1 text-sm text-muted">
               {user?.identity_status === 'pending'
-                ? 'Vous pourrez retirer de l\'argent dès que votre identité sera validée.'
-                : 'Pour votre sécurité, un retrait n\'est possible qu\'avec une identité vérifiée (pièce et selfie).'}
+                ? `Au-dessus de ${formatFcfa(threshold)}, vous pourrez retirer dès que votre identité sera validée.`
+                : `Au-dessus de ${formatFcfa(threshold)} par retrait, votre identité (pièce et selfie) doit être vérifiée.`}
             </Text>
             {user?.identity_status !== 'pending' ? <Button title="Vérifier mon identité" variant="outline" onPress={() => router.push('/identity')} /> : null}
           </View>
@@ -136,7 +148,19 @@ export default function Withdraw() {
         )}
       </ScrollView>
       <ActionBar>
-        <Button title="Demander le retrait" onPress={() => create.mutate()} loading={create.isPending} disabled={!amount || !password} />
+        <Button
+          title="Demander le retrait"
+          onPress={async () => {
+            setError(null);
+            if (!(await confirmWithBiometrics())) {
+              setError('Confirmation annulée : le retrait n\'a pas été demandé.');
+              return;
+            }
+            create.mutate();
+          }}
+          loading={create.isPending}
+          disabled={!amount || !password}
+        />
       </ActionBar>
     </KeyboardAvoidingView>
   );

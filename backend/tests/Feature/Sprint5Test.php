@@ -424,9 +424,10 @@ class Sprint5Test extends TestCase
     {
         $u = User::factory()->create();
         config(['tontine.identity.required_for_withdrawal' => true]);
-        $this->as($u)->postJson('/api/withdrawals', ['amount' => 5_000, 'network' => 'mtn_ci', 'phone' => '0707070707', 'password' => 'password'])->assertForbidden()->assertJsonPath('code', 'IDENTITY_NOT_VERIFIED');
+        $this->as($u)->postJson('/api/withdrawals', ['amount' => 50_001, 'network' => 'mtn_ci', 'phone' => '0707070707', 'password' => 'password'])->assertForbidden()->assertJsonPath('code', 'IDENTITY_NOT_VERIFIED');
+        $this->as($u)->postJson('/api/withdrawals', ['amount' => 50_000, 'network' => 'mtn_ci', 'phone' => '0707070707', 'password' => 'password'])->assertStatus(422); // à 50 000 pile : pas de vérification d'identité (solde insuffisant)
         $u->forceFill(['identity_status' => 'verified'])->save();
-        $this->as($u)->postJson('/api/withdrawals', ['amount' => 5_000, 'network' => 'mtn_ci', 'phone' => '0707070707', 'password' => 'password'])->assertStatus(422); // passe la barrière, solde insuffisant
+        $this->as($u)->postJson('/api/withdrawals', ['amount' => 50_001, 'network' => 'mtn_ci', 'phone' => '0707070707', 'password' => 'password'])->assertStatus(422); // passe la barrière, solde insuffisant
     }
 
     // ================= Support =================

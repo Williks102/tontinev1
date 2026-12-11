@@ -297,16 +297,24 @@ class WithdrawalTest extends TestCase
         $this->assertSame(50_000, $this->balance());
     }
 
-    public function test_identity_verification_is_required_for_withdrawals_by_default(): void
+    public function test_identity_verification_is_required_above_the_threshold_by_default(): void
     {
         // phpunit.xml neutralise le réglage pour les autres tests : on contrôle ici que la valeur par défaut livrée est « exigée »
         $this->assertStringContainsString("env('IDENTITY_REQUIRED_FOR_WITHDRAWAL', true)", file_get_contents(config_path('tontine.php')));
 
         config(['tontine.identity.required_for_withdrawal' => true]);
-        $this->request()->assertForbidden()->assertJsonPath('code', 'IDENTITY_NOT_VERIFIED');
-        $this->assertSame(50_000, $this->balance());
+        app(WalletService::class)->credit($this->user->id, 100_000, 'deposit', 'Recharge test');
+
+        // Sous le seuil (50 000 par retrait) : le mot de passe suffit, même sans identité vérifiée
+        $this->request(50_000)->assertCreated();
+        // Au-dessus : identité vérifiée exigée, et rien n'est débité tant qu'elle ne l'est pas
+        $before = $this->balance();
+        $this->request(50_001)->assertForbidden()->assertJsonPath('code', 'IDENTITY_NOT_VERIFIED');
+        $this->assertSame($before, $this->balance());
 
         $this->user->forceFill(['identity_status' => 'verified'])->save();
-        $this->request()->assertCreated();
+        $this->request(50_001)->assertCreated();
+        $this->assertSame($before - 50_001, $this->balance());
+        $this->getJson('/api/config')->assertJsonPath('withdrawal_identity_threshold', 50_000);
     }
 }

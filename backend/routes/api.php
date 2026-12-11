@@ -34,6 +34,7 @@ Route::post('webhooks/paystack', [WebhookController::class, 'paystack'])->middle
 Route::get('config', fn () => response()->json([
     'min_version' => config('tontine.min_app_version') ?: null,
     'store_url' => config('tontine.app_store_url') ?: null,
+    'withdrawal_identity_threshold' => config('tontine.identity.required_for_withdrawal') ? (int) config('tontine.identity.withdrawal_threshold') : null,
 ]))->middleware('throttle:60,1,app-config');
 
 // --- Authentification ---
