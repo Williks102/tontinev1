@@ -102,7 +102,7 @@ Les tours échus sont clôturés par `php artisan bubbles:close-due` (planifié 
 
 ## Configurer les paiements
 
-Dans Render (ou `backend/.env` en local) : `FEEXPAY_API_KEY`, `FEEXPAY_SHOP_ID`, `FEEXPAY_WEBHOOK_SECRET` pour FeexPay ; `PAYSTACK_SECRET_KEY` pour Paystack. Dans le tableau de bord de chaque prestataire, l'URL du webhook est `https://<votre-service>.onrender.com/api/webhooks/feexpay` (ou `/paystack`). `ADMIN_PHONE` et `ADMIN_PASSWORD` (12 caractères minimum) créent le compte administrateur au démarrage.
+Dans Render (ou `backend/.env` en local) : `FEEXPAY_API_KEY`, `FEEXPAY_SHOP_ID`, `FEEXPAY_WEBHOOK_SECRET` pour FeexPay ; `PAYSTACK_SECRET_KEY` pour Paystack. Dans le tableau de bord de chaque prestataire, l'URL du webhook est `https://<votre-service>.onrender.com/api/webhooks/feexpay` (ou `/paystack`). **Mise à jour forcée** : `MIN_APP_VERSION` (ex. `1.1.0`, vide = aucune exigence) et `APP_STORE_URL` (lien de téléchargement, facultatif). `GET /api/config` (public) les expose ; l'application affiche un écran bloquant si sa version (`expo.version` d'`app.json`, à augmenter à chaque livraison qui corrige une faille) est plus ancienne, et l'API répond 426 aux requêtes dont l'en-tête `X-App-Version` est plus ancien (les clients sans cet en-tête et les webhooks ne sont pas bloqués). `ADMIN_PHONE` et `ADMIN_PASSWORD` (12 caractères minimum) créent le compte administrateur au démarrage.
 
 ## Essayer sans paiement réel
 

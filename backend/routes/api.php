@@ -29,6 +29,12 @@ use Illuminate\Support\Facades\Route;
 Route::post('webhooks/feexpay', [WebhookController::class, 'feexpay'])->middleware('feexpay.signature');
 Route::post('webhooks/paystack', [WebhookController::class, 'paystack'])->middleware('paystack.signature');
 
+// --- Configuration publique de l'application (mise à jour forcée) ---
+Route::get('config', fn () => response()->json([
+    'min_version' => config('tontine.min_app_version') ?: null,
+    'store_url' => config('tontine.app_store_url') ?: null,
+]))->middleware('throttle:60,1,app-config');
+
 // --- Authentification ---
 Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1,register');

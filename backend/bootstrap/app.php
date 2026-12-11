@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->api(append: [\App\Http\Middleware\EnforceMinAppVersion::class]);
         $middleware->alias([
             'feexpay.signature' => \App\Http\Middleware\VerifyFeexPaySignature::class,
             'paystack.signature' => \App\Http\Middleware\VerifyPaystackSignature::class,

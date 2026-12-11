@@ -1,4 +1,8 @@
+import Constants from 'expo-constants';
+
 import { getToken } from './storage';
+
+const APP_VERSION = Constants.expoConfig?.version ?? '0.0.0';
 
 const BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8000/api').replace(/\/$/, '');
 
@@ -23,6 +27,13 @@ export class ApiError extends Error {
 
 let onUnauthorized: (() => void) | null = null;
 
+let onUpdateRequired: (() => void) | null = null;
+
+/** Appelé quand l'API répond 426 : cette version de l'application n'est plus acceptée. */
+export function setUpdateRequiredHandler(handler: (() => void) | null): void {
+  onUpdateRequired = handler;
+}
+
 /** Appelé quand l'API répond 401 sur une route protégée (jeton expiré ou révoqué). */
 export function setUnauthorizedHandler(handler: (() => void) | null): void {
   onUnauthorized = handler;
@@ -45,6 +56,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
       method: options.method ?? 'GET',
       headers: {
         Accept: 'application/json',
+        'X-App-Version': APP_VERSION,
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
@@ -56,6 +68,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 
     if (!response.ok) {
       if (response.status === 401 && !options.public) onUnauthorized?.();
+      if (response.status === 426) onUpdateRequired?.();
       throw new ApiError(
         response.status,
         (data as { message?: string } | null)?.message ?? 'Une erreur est survenue. Réessayez plus tard.',

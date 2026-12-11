@@ -4,21 +4,40 @@ import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } f
 import { Sora_700Bold } from '@expo-google-fonts/sora';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
+import Constants from 'expo-constants';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { ErrorState } from '@/components/ui/ErrorState';
+import { ForceUpdate } from '@/components/ui/ForceUpdate';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { colors } from '@/lib/theme';
+import { isOlder } from '@/lib/version';
+import { setUpdateRequiredHandler } from '@/services/api';
+import { fetchAppConfig } from '@/services/appConfig';
 
 const queryClient = new QueryClient();
 
 function RootStack() {
   const { user, loading, startupError, retry } = useAuth();
   usePushNotifications(user);
+  const [update, setUpdate] = useState<{ required: boolean; storeUrl: string | null }>({ required: false, storeUrl: null });
+
+  // Mise à jour forcée : vérifiée au démarrage, et dès que l'API répond 426. Un échec réseau ne bloque jamais l'application.
+  useEffect(() => {
+    const current = Constants.expoConfig?.version ?? '0.0.0';
+    setUpdateRequiredHandler(() => setUpdate((u) => ({ ...u, required: true })));
+    fetchAppConfig()
+      .then((config) => setUpdate({ required: !!config.min_version && isOlder(current, config.min_version), storeUrl: config.store_url }))
+      .catch(() => undefined);
+    return () => setUpdateRequiredHandler(null);
+  }, []);
   const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Sora_700Bold });
+
+  if (update.required) return <ForceUpdate storeUrl={update.storeUrl} />;
 
   // Si les polices échouent, on continue avec la police du système plutôt que de bloquer l'application.
   if (loading || (!fontsLoaded && !fontError)) {
