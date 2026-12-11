@@ -46,7 +46,7 @@ class AuthController extends Controller
         ], 201);
     }
 
-    public function login(LoginRequest $request): JsonResponse
+    public function login(LoginRequest $request, \App\Services\AdminMfa $mfa): JsonResponse
     {
         $user = User::query()->where('phone', $request->validated('phone'))->first();
 
@@ -59,6 +59,17 @@ class AuthController extends Controller
 
         if ($user->is_banned) {
             return response()->json(['message' => 'Votre compte est suspendu. Contactez le support.'], 403);
+        }
+
+        // Administrateur inscrit à la double authentification : le mot de passe ne suffit pas
+        if ($user->isAdmin() && $user->totp_enabled_at !== null) {
+            $code = (string) $request->input('otp_code', '');
+            if ($code === '') {
+                return response()->json(['message' => 'Entrez le code de votre application d\'authentification.', 'mfa_required' => true], 422);
+            }
+            if (! $mfa->verify($user, $code)) {
+                return response()->json(['message' => 'Code incorrect ou déjà utilisé.', 'mfa_required' => true], 401);
+            }
         }
 
         return response()->json([

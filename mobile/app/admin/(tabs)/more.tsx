@@ -12,6 +12,7 @@ export default function AdminMore() {
   return (
     <ScrollView className="flex-1 bg-surface" contentContainerClassName="p-5 pb-10">
       <NavRow icon="stats-chart-outline" tone="gold" title="Statistiques" subtitle="Recharges, commissions, retraits par jour" onPress={() => router.push('/admin/insights')} />
+      <NavRow icon="lock-closed-outline" tone="gold" title="Double authentification" subtitle="Code à usage unique à chaque connexion" onPress={() => router.push('/admin/mfa')} />
       <NavRow icon="people-circle-outline" title="Utilisateurs" subtitle="Rechercher, suspendre, réactiver" onPress={() => router.push('/admin/users')} />
       <NavRow icon="shield-checkmark-outline" title="Identités à vérifier" onPress={() => router.push('/admin/identity')} />
       <NavRow icon="gift-outline" tone="gold" title="Barème de parrainage" onPress={() => router.push('/admin/settings')} />

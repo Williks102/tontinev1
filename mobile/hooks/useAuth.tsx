@@ -12,7 +12,7 @@ interface AuthContextValue {
   loading: boolean;
   /** Erreur réseau au démarrage : la session n'est pas effacée, on propose de réessayer. */
   startupError: string | null;
-  signIn: (phone: string, password: string) => Promise<void>;
+  signIn: (phone: string, password: string, otpCode?: string) => Promise<void>;
   signUp: (input: authApi.RegisterInput) => Promise<void>;
   signOut: () => Promise<void>;
   retry: () => void;
@@ -64,8 +64,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       startupError,
-      signIn: async (phone, password) => {
-        const { user: u, token } = await authApi.login(phone, password);
+      signIn: async (phone, password, otpCode) => {
+        const { user: u, token } = await authApi.login(phone, password, otpCode);
         await setToken(token);
         setUser(u);
       },

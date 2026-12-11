@@ -14,10 +14,13 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { ForceUpdate } from '@/components/ui/ForceUpdate';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
+import { initSentry } from '@/lib/sentry';
 import { colors } from '@/lib/theme';
 import { isOlder } from '@/lib/version';
 import { setUpdateRequiredHandler } from '@/services/api';
 import { fetchAppConfig } from '@/services/appConfig';
+
+initSentry();
 
 const queryClient = new QueryClient();
 

@@ -42,3 +42,14 @@ export const fetchAdminCards = (params: { status?: string; q?: string }, page: n
   return api<{ data: AdminCard[]; has_more: boolean; counts: { active: number; completed: number } }>(`/admin/cards?${parts.join('&')}`);
 };
 export const fetchAdminCard = (id: string) => api<AdminCard>(`/admin/cards/${id}`);
+
+// ----- Double authentification (administrateurs) -----
+export interface MfaStatus {
+  enabled: boolean;
+  required: boolean;
+}
+export const fetchAdminMfa = () => api<MfaStatus>('/admin/mfa');
+export const setupAdminMfa = () => api<{ secret: string; otpauth_uri: string }>('/admin/mfa/setup', { method: 'POST' });
+export const enableAdminMfa = (code: string) => api<{ enabled: boolean }>('/admin/mfa/enable', { method: 'POST', body: { code } });
+export const disableAdminMfa = (password: string, code: string) =>
+  api<{ enabled: boolean }>('/admin/mfa/disable', { method: 'POST', body: { password, code } });

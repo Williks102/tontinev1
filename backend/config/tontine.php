@@ -3,6 +3,9 @@
 return [
     'currency' => 'XOF',
 
+    // Double authentification des administrateurs : à passer à true une fois leurs comptes inscrits (sinon ils sont renvoyés vers l'inscription)
+    'admin_mfa_required' => (bool) env('ADMIN_MFA_REQUIRED', false),
+
     // Mise à jour forcée : version minimale acceptée (ex. 1.1.0) et lien de téléchargement ; vides = aucune exigence
     'min_app_version' => (string) env('MIN_APP_VERSION', ''),
     'app_store_url' => (string) env('APP_STORE_URL', ''),
