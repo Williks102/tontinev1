@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
+import { usePreventScreenCapture } from 'expo-screen-capture';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -12,6 +13,7 @@ import { fetchIdentitySignature, submitIdentity, uploadIdentityPhoto } from '@/s
 type Slot = 'document' | 'selfie';
 
 export default function Identity() {
+  usePreventScreenCapture(); // écran sensible : pas de capture, aperçu masqué dans le sélecteur d'applications
   const router = useRouter();
   const { user, refreshUser } = useAuth();
   const [photos, setPhotos] = useState<Record<Slot, string | null>>({ document: null, selfie: null });

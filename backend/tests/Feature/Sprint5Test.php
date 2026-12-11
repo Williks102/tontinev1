@@ -352,7 +352,8 @@ class Sprint5Test extends TestCase
         $sig = $this->as($u)->postJson('/api/identity/signature')->assertOk()->json();
         $this->assertSame("tontine/ids/{$u->id}", $sig['folder']);
         $this->assertSame('authenticated', $sig['type']);
-        $this->assertSame(sha1("folder=tontine/ids/{$u->id}&timestamp={$sig['timestamp']}&type=authenticatedcs"), $sig['signature']);
+        $this->assertSame('jpg,jpeg,png,webp', $sig['allowed_formats']);
+        $this->assertSame(sha1("allowed_formats=jpg,jpeg,png,webp&folder=tontine/ids/{$u->id}&timestamp={$sig['timestamp']}&type=authenticatedcs"), $sig['signature']);
         $this->assertArrayNotHasKey('api_secret', $sig);
 
         config(['services.cloudinary.api_secret' => null]);

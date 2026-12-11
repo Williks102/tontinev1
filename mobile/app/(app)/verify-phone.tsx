@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
+import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -10,6 +11,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { requestOtp, verifyOtp } from '@/services/extras';
 
 export default function VerifyPhone() {
+  usePreventScreenCapture(); // écran sensible : pas de capture, aperçu masqué dans le sélecteur d'applications
   const router = useRouter();
   const { user, refreshUser } = useAuth();
   const [sent, setSent] = useState(false);

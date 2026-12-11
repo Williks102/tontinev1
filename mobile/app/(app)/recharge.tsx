@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, View } from 'react-native';
@@ -22,6 +23,7 @@ const POLL_FOR_MS = 3 * 60 * 1000;
 const PROVIDER_LABELS: Record<string, string> = { feexpay: 'Mobile Money', paystack: 'Carte / autre' };
 
 export default function Recharge() {
+  usePreventScreenCapture(); // écran sensible : pas de capture, aperçu masqué dans le sélecteur d'applications
   const router = useRouter();
   const queryClient = useQueryClient();
   const { refreshUser } = useAuth();

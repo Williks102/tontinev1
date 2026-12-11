@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, View, KeyboardAvoidingView, Platform } from 'react-native';
 import { Text } from '@/components/ui/Text';
@@ -24,6 +25,7 @@ const STATUS: Record<WithdrawalStatus, { label: string; tone: Tone }> = {
 };
 
 export default function Withdraw() {
+  usePreventScreenCapture(); // écran sensible : pas de capture, aperçu masqué dans le sélecteur d'applications
   const queryClient = useQueryClient();
   const { user, refreshUser } = useAuth();
   const list = useQuery({
