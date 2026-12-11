@@ -15,7 +15,7 @@ export interface UploadSignature {
   api_key: string;
   timestamp: number;
   folder: string;
-  allowed_formats: string;
+  allowed_formats?: string;
   type: string;
   signature: string;
   upload_url: string;
@@ -31,7 +31,8 @@ export async function uploadIdentityPhoto(uri: string, sig: UploadSignature): Pr
   form.append('file', { uri, name: 'photo.jpg', type: 'image/jpeg' } as unknown as Blob);
   form.append('api_key', sig.api_key);
   form.append('timestamp', String(sig.timestamp));
-  form.append('allowed_formats', sig.allowed_formats);
+  // Champ signé par le serveur : envoyé seulement s'il existe (un champ absent ferait échouer FormData sur Android)
+  if (sig.allowed_formats) form.append('allowed_formats', String(sig.allowed_formats));
   form.append('folder', sig.folder);
   form.append('type', sig.type);
   form.append('signature', sig.signature);
