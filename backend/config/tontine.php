@@ -3,6 +3,10 @@
 return [
     'currency' => 'XOF',
 
+    // Mise à jour forcée : version minimale acceptée (ex. 1.1.0) et lien de téléchargement ; vides = aucune exigence
+    'min_app_version' => (string) env('MIN_APP_VERSION', ''),
+    'app_store_url' => (string) env('APP_STORE_URL', ''),
+
     /*
     | Moyens de recharge proposés, séparés par des virgules dans PAYMENT_PROVIDERS ; le premier est celui
     | par défaut. FeexPay en premier : Mobile Money (MTN, Orange, Moov, Wave) en Côte d'Ivoire.
