@@ -19,11 +19,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'paystack.signature' => \App\Http\Middleware\VerifyPaystackSignature::class,
             'not.banned' => \App\Http\Middleware\EnsureNotBanned::class,
             'admin' => \App\Http\Middleware\EnsureAdmin::class,
+            'admin.mfa' => \App\Http\Middleware\EnsureAdminMfa::class,
             'phone.verified' => \App\Http\Middleware\EnsurePhoneVerified::class,
             'identity.verified' => \App\Http\Middleware\EnsureIdentityVerified::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        \Sentry\Laravel\Integration::handles($exceptions);
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

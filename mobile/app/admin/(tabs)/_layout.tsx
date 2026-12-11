@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { useQuery } from '@tanstack/react-query';
+import { Redirect, Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 
 import { useAdminUnread } from '@/hooks/useAdminUnread';
 import { colors, fonts } from '@/lib/theme';
+import { fetchAdminMfa } from '@/services/admin';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -17,6 +19,10 @@ const tab = (title: string, active: IconName, idle: IconName) => ({
 
 export default function AdminTabs() {
   const unread = useAdminUnread();
+  const mfa = useQuery({ queryKey: ['admin', 'mfa'], queryFn: fetchAdminMfa });
+
+  // Double authentification obligatoire et pas encore activée : seule l'inscription est accessible
+  if (mfa.data?.required && !mfa.data.enabled) return <Redirect href="/admin/mfa" />;
 
   return (
     <Tabs

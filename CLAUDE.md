@@ -51,6 +51,7 @@ Ces règles protègent les fonds des utilisateurs. Aucune exception sans accord 
 - Toute route protégée exige un jeton valide (`auth:sanctum`) ; les routes admin exigent en plus le rôle `admin`.
 - Un utilisateur n'accède jamais aux données d'un autre (cartes, portefeuille, bulles) : vérifier la propriété à chaque requête.
 - Les réponses de l'API ne contiennent jamais `password_hash`, ni le téléphone ou le selfie d'un autre utilisateur sans autorisation.
+- Les comptes `admin` peuvent (et, avec `ADMIN_MFA_REQUIRED`, doivent) activer la double authentification TOTP ; un code accepté ne sert qu'une fois.
 - Limiter le débit sur la connexion, l'inscription et la demande d'OTP.
 - Les messages d'erreur renvoyés au client ne contiennent jamais d'erreur SQL ni de trace.
 - Les numéros de téléphone ne sont pas écrits en clair dans les logs.

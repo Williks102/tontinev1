@@ -8,6 +8,7 @@ export interface User {
   referral_code: string;
   identity_status: 'none' | 'pending' | 'verified' | 'rejected';
   phone_verified: boolean;
+  mfa_enabled?: boolean;
 }
 
 export interface AuthResponse {

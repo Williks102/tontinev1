@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminBubbleController;
 use App\Http\Controllers\Admin\AdminInsightsController;
+use App\Http\Controllers\Admin\AdminMfaController;
 use App\Http\Controllers\Admin\AdminStatsController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminWithdrawalController;
@@ -93,6 +94,14 @@ Route::middleware(['auth:sanctum', 'not.banned'])->group(function () {
 
     // Administration (rôle admin requis en plus du jeton)
     Route::middleware('admin')->prefix('admin')->group(function () {
+        // Double authentification : accessible même avant l'inscription (sinon on ne pourrait jamais s'inscrire)
+        Route::get('mfa', [AdminMfaController::class, 'status']);
+        Route::post('mfa/setup', [AdminMfaController::class, 'setup'])->middleware('throttle:10,1,mfa-setup');
+        Route::post('mfa/enable', [AdminMfaController::class, 'enable'])->middleware('throttle:10,1,mfa-enable');
+        Route::post('mfa/disable', [AdminMfaController::class, 'disable'])->middleware('throttle:5,1,mfa-disable');
+    });
+
+    Route::middleware(['admin', 'admin.mfa'])->prefix('admin')->group(function () {
         Route::get('settings', [AdminSettingsController::class, 'index']);
         Route::put('settings', [AdminSettingsController::class, 'update']);
         Route::get('identity', [AdminIdentityController::class, 'index']);

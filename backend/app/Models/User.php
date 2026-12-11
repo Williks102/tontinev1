@@ -13,7 +13,7 @@ use Laravel\Sanctum\HasApiTokens;
 // Le rôle, le solde et le statut ne sont volontairement PAS assignables en masse :
 // ils ne se modifient que par du code serveur explicite (jamais depuis une requête).
 #[Fillable(['full_name', 'phone', 'email', 'password_hash', 'referral_code', 'referred_by'])]
-#[Hidden(['password_hash'])]
+#[Hidden(['password_hash', 'totp_secret', 'totp_last_step'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -36,6 +36,8 @@ class User extends Authenticatable
             'is_banned' => 'boolean',
             'phone_verified_at' => 'datetime',
             'password_hash' => 'hashed',
+            'totp_secret' => 'encrypted',
+            'totp_enabled_at' => 'datetime',
         ];
     }
 }

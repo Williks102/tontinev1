@@ -15,6 +15,8 @@ export class ApiError extends Error {
     message: string,
     /** Erreurs de validation Laravel : { champ: ["message", ...] } */
     public errors?: Record<string, string[]>,
+    /** Corps brut de la réponse d'erreur (ex. { mfa_required: true } à la connexion d'un administrateur). */
+    public body?: Record<string, unknown> | null,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -73,6 +75,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
         response.status,
         (data as { message?: string } | null)?.message ?? 'Une erreur est survenue. Réessayez plus tard.',
         (data as { errors?: Record<string, string[]> } | null)?.errors,
+        data as Record<string, unknown> | null,
       );
     }
     return data as T;
